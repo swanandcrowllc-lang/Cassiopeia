@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 /**
- * Maestro-side persisted UI settings. Claude credential mode is NOT
+ * Cassiopeia-side persisted UI settings. Claude credential mode is NOT
  * stored here — that lives in the Tauri backend's keychain + settings
  * file (see commands/credentials.rs) so it can survive a frontend wipe
  * and so the API key never lands in zustand's localStorage.
@@ -22,7 +22,7 @@ export const useSettingsStore = create<SettingsStore>()(
     {
       name: 'maestro-settings',
       // v1 → v2: drop the legacy `preferredCli` and `maestroCommand` fields
-      // left over from the bundled-Maestro-CLI era. Local LLM support was
+      // left over from the bundled-Cassiopeia-CLI era. Local LLM support was
       // removed in 0.1.20, and along with it the option to pick between
       // "claude" and "maestro" CLIs — Claude Code is the only driver now.
       version: 2,

@@ -1,6 +1,6 @@
 # Imports — CSV & Cycode
 
-Bring in a vulnerability list from outside Maestro — a Cycode dashboard, a Snyk export, a Wiz CSV, or a manual checklist — then validate which entries are real.
+Bring in a vulnerability list from outside Cassiopeia — a Cycode dashboard, a Snyk export, a Wiz CSV, or a manual checklist — then validate which entries are real.
 
 > [!NOTE] At a glance
 > - **Imported findings are separate** from native findings, so unverified data never pollutes your main Findings list.
@@ -10,7 +10,7 @@ Bring in a vulnerability list from outside Maestro — a Cycode dashboard, a Sny
 ## Step 1 — Import the CSV
 
 1. Sidebar → **Import** → paste or upload the CSV.
-2. Maestro previews the parsed rows.
+2. Cassiopeia previews the parsed rows.
 3. Confirm the column mapping (Cycode format auto-detects; map custom CSVs manually).
 4. Click **Import** — rows become **imported findings**, kept separate from native findings.
 
@@ -21,7 +21,7 @@ Bring in a vulnerability list from outside Maestro — a Cycode dashboard, a Sny
 
 1. Click **Validate** on an imported finding (or select several → **Validate Selected**).
 2. Pick the live target to test against.
-3. Maestro spawns a validation assessment that:
+3. Cassiopeia spawns a validation assessment that:
    - Reads the source at the file/line the finding references.
    - Identifies the live endpoint that exercises that code path.
    - Crafts a real exploit attempt (SQL payload, IDOR enumeration, JWT forgery, …).

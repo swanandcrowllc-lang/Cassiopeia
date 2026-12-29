@@ -123,7 +123,7 @@ export function UpdateNotification() {
 
   const handleDeferToQuit = () => {
     setDeferred(true);
-    toast.success(`Maestro ${update.version} will install when you quit.`);
+    toast.success(`Cassiopeia ${update.version} will install when you quit.`);
   };
 
   if (deferred) return null;
@@ -133,7 +133,7 @@ export function UpdateNotification() {
       <div className="mx-auto flex max-w-6xl items-center gap-3">
         <Download className="h-4 w-4 text-primary" />
         <span className="flex-1">
-          <span className="font-medium">Maestro {update.version}</span> is
+          <span className="font-medium">Cassiopeia {update.version}</span> is
           available.
           {update.body && (
             <span className="text-muted-foreground ml-2">{update.body}</span>

@@ -41,7 +41,7 @@ export function DiscoveryGate({ onSuccess, onUseLocalMode }: DiscoveryGateProps)
 
       if (!result.recognized) {
         throw new Error(
-          "We don't recognize this email. Contact your Maestro administrator to confirm your account has been set up."
+          "We don't recognize this email. Contact your Cassiopeia administrator to confirm your account has been set up."
         );
       }
 
@@ -89,7 +89,7 @@ export function DiscoveryGate({ onSuccess, onUseLocalMode }: DiscoveryGateProps)
     <div className="flex items-center justify-center min-h-[calc(100vh-8rem)]">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-xl">Welcome to Maestro</CardTitle>
+          <CardTitle className="text-xl">Welcome to Cassiopeia</CardTitle>
           <CardDescription>
             Enter your work email so we can connect this device to your organization's backend.
           </CardDescription>
@@ -133,7 +133,7 @@ export function DiscoveryGate({ onSuccess, onUseLocalMode }: DiscoveryGateProps)
             </Button>
 
             <p className="text-xs text-muted-foreground text-center pt-2">
-              Maestro will contact <code className="rounded bg-muted px-1 py-0.5">{PLATFORM_URL}</code> to
+              Cassiopeia will contact <code className="rounded bg-muted px-1 py-0.5">{PLATFORM_URL}</code> to
               find your backend. Nothing is logged in.
             </p>
           </form>

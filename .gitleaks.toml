@@ -1,4 +1,4 @@
-# gitleaks configuration for Maestro.
+# gitleaks configuration for Cassiopeia.
 #
 # This repository is a security testing tool, so it legitimately contains a lot
 # of secret-SHAPED data: example JWTs in methodology docs, placeholder API keys

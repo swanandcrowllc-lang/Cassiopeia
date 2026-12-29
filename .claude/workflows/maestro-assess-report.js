@@ -1,4 +1,4 @@
-// maestro-assess-report — Workflow chunk C of the Maestro security assessment.
+// maestro-assess-report — Workflow chunk C of the Cassiopeia security assessment.
 // ============================================================================
 // Chunk C is the sequential tail: cross-validation, second chain touch,
 // severity calibration, cloud analysis, compliance, and the report pipeline.
@@ -25,7 +25,7 @@
 
 export const meta = {
   name: 'maestro-assess-report',
-  description: 'Maestro assessment chunk C — crossval, chain-validate, severity calibration, cloud analysis, compliance, report, PDF',
+  description: 'Cassiopeia assessment chunk C — crossval, chain-validate, severity calibration, cloud analysis, compliance, report, PDF',
   phases: [
     { title: 'Cross-Validation' }, { title: 'Chain Validate' }, { title: 'Severity Calibration' },
     { title: 'Cloud Analysis' }, { title: 'Compliance' }, { title: 'Report' },

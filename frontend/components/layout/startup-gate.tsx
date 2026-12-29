@@ -567,7 +567,7 @@ export function StartupGate({ children }: { children: ReactNode }) {
       handleError(
         (pullable
           ? `Toolkit image not found locally (${named}). Fetch it, then restart ` +
-              `Maestro:\n\n    docker pull --platform linux/amd64 ${expected}\n\n` +
+              `Cassiopeia:\n\n    docker pull --platform linux/amd64 ${expected}\n\n` +
               `The image is amd64-only, so the --platform flag is required on ` +
               `Apple Silicon (it runs via Rosetta) and harmless on Intel. It is ` +
               `around 15 GB, so expect a few minutes. Docker must be running. ` +
@@ -575,18 +575,18 @@ export function StartupGate({ children }: { children: ReactNode }) {
           : `Toolkit image not found locally (${named}). That tag names no ` +
               `registry, so it has to be built from source. From a checkout of ` +
               `the repository, run:\n\n    ./scripts/build-self-host-toolkit.sh\n\n` +
-              `then restart Maestro. Expect 30-60 minutes and ~15 GB. If you ` +
-              `installed Maestro from a packaged download rather than source, ` +
+              `then restart Cassiopeia. Expect 30-60 minutes and ~15 GB. If you ` +
+              `installed Cassiopeia from a packaged download rather than source, ` +
               `this build is not the intended path — see SELF-HOSTING.md.`) +
           `\n\nTo use a toolkit image you already have under another tag, put ` +
           `its name on the first line of ~/.kali-mcp-pentest/kali-image (or set ` +
-          `MAESTRO_KALI_IMAGE) and restart Maestro.`,
+          `MAESTRO_KALI_IMAGE) and restart Cassiopeia.`,
         s + 2,
       );
       return;
     }
 
-    // Detect Maestro version change since last successful image pull.
+    // Detect Cassiopeia version change since last successful image pull.
     // Docker doesn't auto-refresh `:latest` tags, so a desktop update
     // (v0.1.X→Y) leaves users with the cached old image even though the
     // remote one moved. We track the last-pulled version in localStorage
@@ -619,7 +619,7 @@ export function StartupGate({ children }: { children: ReactNode }) {
       // in System Status if they need a refresh.
     }
 
-    // Pull image from GHCR if missing OR if Maestro version changed.
+    // Pull image from GHCR if missing OR if Cassiopeia version changed.
     // Production path: fetch a short-lived pull credential from the
     // backend (`/api/v1/toolkit/registry-credentials`) using the Cognito
     // id token we got from the auth gate above, then pull with those
@@ -711,11 +711,11 @@ export function StartupGate({ children }: { children: ReactNode }) {
         // usable. Log it and continue — user can hit Pull Latest in
         // System Status when networks/auth recover.
         console.warn(
-          `[startup] version-change pull failed, continuing with cached image (Maestro v${currentDesktopVersion}). Use System Status → Pull Latest when ready.`,
+          `[startup] version-change pull failed, continuing with cached image (Cassiopeia v${currentDesktopVersion}). Use System Status → Pull Latest when ready.`,
         );
       }
 
-      // Mark this Maestro version as having attempted an image refresh
+      // Mark this Cassiopeia version as having attempted an image refresh
       // so the next boot doesn't re-try on every launch — even if the
       // pull failed, we don't want every boot to re-attempt the broken
       // path. The user can force a retry via System Status → Pull Latest.
@@ -1077,7 +1077,7 @@ export function StartupGate({ children }: { children: ReactNode }) {
                 <div className="rounded-md border border-blue-500/30 bg-blue-500/5 px-3 py-2 text-xs text-blue-300">
                   <div className="font-medium">First-launch download in progress</div>
                   <div className="text-blue-300/80 mt-0.5">
-                    Maestro pulls a ~6 GB Kali toolkit image the first time you run the app. Expect 5–15 minutes on a typical broadband connection.
+                    Cassiopeia pulls a ~6 GB Kali toolkit image the first time you run the app. Expect 5–15 minutes on a typical broadband connection.
                   </div>
                 </div>
               )}

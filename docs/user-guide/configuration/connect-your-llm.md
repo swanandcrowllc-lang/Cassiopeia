@@ -4,13 +4,13 @@ Authenticate the AI "brain" that runs your assessments — Claude or Codex — b
 
 > [!NOTE] At a glance
 > - Every assessment is driven by an LLM running inside the Kali container. Until you connect one, no scan can start.
-> - Maestro supports two brains: **Claude** (Anthropic Claude Code) and **OpenAI Codex**. Pick one — you only need to connect the one you intend to use.
-> - Each brain offers the same three credential modes: **Sign in** (personal subscription), **API key** (your own billing), and **Bundled** (included with your Maestro license).
+> - Cassiopeia supports two brains: **Claude** (Anthropic Claude Code) and **OpenAI Codex**. Pick one — you only need to connect the one you intend to use.
+> - Each brain offers the same three credential modes: **Sign in** (personal subscription), **API key** (your own billing), and **Bundled** (included with your Cassiopeia license).
 > - You connect a brain from **Sidebar → Config → Claude** or **Sidebar → Config → Codex**.
 
 ## Step 1 — Understand why this is required
 
-Maestro doesn't run assessments on its own. Each assessment is orchestrated by an AI model — the "brain" — that runs inside the Kali Linux container and drives the security tools (nmap, nuclei, sqlmap, and the rest) through the MCP server. That brain is either **Claude Code** or the **OpenAI Codex CLI**.
+Cassiopeia doesn't run assessments on its own. Each assessment is orchestrated by an AI model — the "brain" — that runs inside the Kali Linux container and drives the security tools (nmap, nuclei, sqlmap, and the rest) through the MCP server. That brain is either **Claude Code** or the **OpenAI Codex CLI**.
 
 Because the brain needs to authenticate to its provider (Anthropic or OpenAI) before it can think, **you must connect at least one brain before any assessment will run**. If you skip this step, an assessment launch has nothing to drive it.
 
@@ -52,7 +52,7 @@ Use an Anthropic Console API key — pay-per-use, no rate limits, ideal when one
 Once saved you'll see "Key saved in Keychain" with a **Clear** button to remove it.
 
 **Bundled (Groovy-managed)**
-Included with your Maestro license. Uses your cloud sign-in — no API key required. Token usage is metered per organization against your tier. If Bundled isn't provisioned for your org, the card explains that and tells you to contact your Groovy Security representative. When it is enabled, the card shows **Tokens used this month**, a usage bar, the percentage used, the monthly reset date, and your tier.
+Included with your Cassiopeia license. Uses your cloud sign-in — no API key required. Token usage is metered per organization against your tier. If Bundled isn't provisioned for your org, the card explains that and tells you to contact your Groovy Security representative. When it is enabled, the card shows **Tokens used this month**, a usage bar, the percentage used, the monthly reset date, and your tier.
 
 ::: tab Codex
 
@@ -68,7 +68,7 @@ Use an OpenAI Platform API key — pay-per-use, no rate limits, ideal when one b
 Once saved you'll see "Key saved in Keychain" with a **Clear** button to remove it.
 
 **Bundled (Groovy-managed)**
-Included with your Maestro license. Uses your cloud sign-in — no API key required. OpenAI tokens are metered per organization against your tier at 1:1 with Claude usage (the same monthly cap). If Bundled isn't provisioned for your org, the card tells you to contact your Groovy Security representative. When enabled, the card shows tokens used this month, a usage bar, the percentage used, the reset date, and your tier.
+Included with your Cassiopeia license. Uses your cloud sign-in — no API key required. OpenAI tokens are metered per organization against your tier at 1:1 with Claude usage (the same monthly cap). If Bundled isn't provisioned for your org, the card tells you to contact your Groovy Security representative. When enabled, the card shows tokens used this month, a usage bar, the percentage used, the reset date, and your tier.
 
 :::
 
@@ -86,11 +86,11 @@ Back on the **Current Status** card, confirm the **Active mode** matches the mod
 Once the status reflects the mode you want, your brain is connected and you're ready to launch an assessment.
 
 > [!WARNING]
-> If you select **API key** mode without a saved key, or **Bundled** when it isn't enabled for your org, Maestro blocks the switch and shows an error toast. Save a valid key first, or pick a mode whose checklist row is green.
+> If you select **API key** mode without a saved key, or **Bundled** when it isn't enabled for your org, Cassiopeia blocks the switch and shows an error toast. Save a valid key first, or pick a mode whose checklist row is green.
 
 ## Where to look next
 
 - [Getting started overview](../getting-started/overview.md) — run your first assessment now that a brain is connected.
-- [Define your scope](./scope.md) — set the targets Maestro is allowed to test.
-- [Credentials](./credentials.md) — supply app logins so Maestro can test authenticated flows.
+- [Define your scope](./scope.md) — set the targets Cassiopeia is allowed to test.
+- [Credentials](./credentials.md) — supply app logins so Cassiopeia can test authenticated flows.
 - [Cloud accounts](../cloud-accounts/overview.md) — connect AWS / Azure / GCP / Kubernetes for cloud assessments.

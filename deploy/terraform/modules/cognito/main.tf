@@ -32,7 +32,7 @@ variable "ses_email_arn" {
 variable "ses_from_email" {
   description = "From email address for Cognito emails"
   type        = string
-  default     = "Maestro by Groovy Security <no-reply@groovysec.com>"
+  default     = "Cassiopeia by Groovy Security <no-reply@groovysec.com>"
 }
 
 variable "ses_reply_to_email" {
@@ -126,9 +126,9 @@ resource "aws_cognito_user_pool" "main" {
     allow_admin_create_user_only = true
 
     invite_message_template {
-      email_subject = "Welcome to Maestro — your account is ready"
-      email_message = "Your Maestro account has been created.\n\nLog in with your email ({username}) and this temporary password:\n\n\"{####}\"\n\nYou'll be prompted to set a permanent password on first login."
-      sms_message   = "Your Maestro username is {username} and temporary password is {####}."
+      email_subject = "Welcome to Cassiopeia — your account is ready"
+      email_message = "Your Cassiopeia account has been created.\n\nLog in with your email ({username}) and this temporary password:\n\n\"{####}\"\n\nYou'll be prompted to set a permanent password on first login."
+      sms_message   = "Your Cassiopeia username is {username} and temporary password is {####}."
     }
   }
 
@@ -146,7 +146,7 @@ resource "aws_cognito_user_pool_domain" "main" {
   user_pool_id = aws_cognito_user_pool.main.id
 }
 
-# Hosted UI branding (classic) — all-black login page with the greyscale Maestro
+# Hosted UI branding (classic) — all-black login page with the greyscale Cassiopeia
 # mark for the desktop browser-OAuth flow. Replaces the stock, unbranded AWS
 # page. The white input fields are the only light "spots". Requires a domain.
 # NOTE: the classic Hosted UI's OUTER page background (behind the form panel) is
@@ -156,8 +156,8 @@ resource "aws_cognito_user_pool_ui_customization" "desktop" {
   user_pool_id = aws_cognito_user_pool.main.id
   client_id    = aws_cognito_user_pool_client.desktop.id
 
-  # Greyscale Maestro sunburst MARK only (no "Whiteout AI" wordmark), brightened
-  # so it reads on black. Generated from frontend/public/maestro-icon.png.
+  # Greyscale Cassiopeia sunburst MARK only (no "Whiteout AI" wordmark), brightened
+  # so it reads on black. Generated from frontend/public/cassiopeia-icon.png.
   #
   # Conditional on the asset being present, rather than an unconditional
   # filebase64(): the open-core distribution of this module ships WITHOUT the
@@ -166,7 +166,7 @@ resource "aws_cognito_user_pool_ui_customization" "desktop" {
   # a missing file is a hard plan error, so this keeps one module definition
   # working in both trees. Drop your own PNG at the same path to brand the
   # Hosted UI; leave it absent for the stock AWS page.
-  image_file = fileexists("${path.module}/assets/maestro-logo-gray.png") ? filebase64("${path.module}/assets/maestro-logo-gray.png") : null
+  image_file = fileexists("${path.module}/assets/cassiopeia-logo-gray.png") ? filebase64("${path.module}/assets/cassiopeia-logo-gray.png") : null
 
   css = <<-CSS
     .background-customizable { background-color: #000000; }
@@ -293,7 +293,7 @@ resource "aws_cognito_user_pool_client" "web" {
 resource "aws_cognito_resource_server" "maestro_api" {
   count        = var.enable_m2m_clients ? 1 : 0
   identifier   = "maestro-api"
-  name         = "Maestro Backend API"
+  name         = "Cassiopeia Backend API"
   user_pool_id = aws_cognito_user_pool.main.id
 
   scope {

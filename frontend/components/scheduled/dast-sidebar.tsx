@@ -3,7 +3,7 @@
 // =============================================================================
 // Scheduled DAST — section sub-sidebar.
 //
-// A second, narrower sidebar shown beside the main Maestro sidebar for every
+// A second, narrower sidebar shown beside the main Cassiopeia sidebar for every
 // /scheduled/* route, so the section feels like its own product area. The main
 // sidebar stays visible (its "Scheduled DAST" link highlights for any
 // /scheduled/* path); this nav is purely intra-section.
@@ -71,7 +71,7 @@ export function DastSidebar() {
           href="/coverage"
           className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground/70 transition-colors hover:text-primary"
         >
-          <ArrowLeft className="h-3 w-3" /> Maestro
+          <ArrowLeft className="h-3 w-3" /> Cassiopeia
         </Link>
         <div className="mt-3 flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10">

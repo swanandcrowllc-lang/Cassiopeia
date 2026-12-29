@@ -44,7 +44,7 @@ pub fn router() -> Router<AppState> {
 //
 // Anthropic per-model rates ($/MTok): (input, output, cache_read, cache_write_5m).
 // Source: https://platform.claude.com/docs/en/docs/about-claude/pricing
-//   Opus 4.5/4.6/4.7/4.8 (Maestro default = opus-4-8): $5 / $25 / $0.50 / $6.25
+//   Opus 4.5/4.6/4.7/4.8 (Cassiopeia default = opus-4-8): $5 / $25 / $0.50 / $6.25
 //   Sonnet 4.5/4.6:                                    $3 / $15 / $0.30 / $3.75
 //   Haiku 4.5:                                         $1 / $5  / $0.10 / $1.25
 //   (cache_read = 0.1x input, cache_write_5m = 1.25x input)
@@ -61,7 +61,7 @@ fn anthropic_rates(model: Option<&str>) -> (f64, f64, f64, f64) {
     } else if m.contains("sonnet") {
         (3.0, 15.0, 0.30, 3.75)
     } else {
-        // Opus 4.5+ — also the default when model is unknown (Maestro pins opus-4-8).
+        // Opus 4.5+ — also the default when model is unknown (Cassiopeia pins opus-4-8).
         (5.0, 25.0, 0.50, 6.25)
     }
 }

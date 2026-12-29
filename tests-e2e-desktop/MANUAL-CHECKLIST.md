@@ -19,7 +19,7 @@ something fails, file an issue and link the PR; do not silently skip.
 
 - [ ] Fresh install on a clean macOS user account opens to the discovery
       screen (email → org backend lookup) and not a stale prior org
-- [ ] Dock icon appears with the Maestro logo (not a generic placeholder)
+- [ ] Dock icon appears with the Cassiopeia logo (not a generic placeholder)
 - [ ] App quits cleanly via Cmd-Q (no stray processes, no "background"
       tmux sessions left running — check with `ps aux | grep tmux`)
 - [ ] Re-launching after quit goes straight to the assessments list

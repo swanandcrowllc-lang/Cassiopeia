@@ -24,7 +24,7 @@ logs/
 *.db
 
 # Whiteout AI defender hooks — a host Desktop Guard daemon re-creates this dir
-# in any repo it watches. The hooks are NOT part of Maestro and must never ship
+# in any repo it watches. The hooks are NOT part of Cassiopeia and must never ship
 # (they fire inside the assessment container via the project bind). Keep ignored.
 .claude/hooks/
 

@@ -1,13 +1,13 @@
 # Security Policy
 
-## Reporting a vulnerability in Maestro
+## Reporting a vulnerability in Cassiopeia
 
 **Please report privately. Do not open a public issue.**
 
-Email **<security@groovysec.com>**.
+Use [GitHub private vulnerability reporting](https://github.com/swanandcrowllc-lang/Cassiopeia/security/advisories/new).
 
-If that bounces, use <support@groovysec.com> with `SECURITY` in the subject
-line — but the dedicated address is monitored for this and reaches us faster.
+If the problem also affects upstream Maestro, report it to Groovy Security too, at
+<security@groovysec.com>.
 
 Include what you have: affected version, affected component, reproduction steps,
 and impact. A rough report sent privately is far more useful than a polished one
@@ -20,9 +20,9 @@ than silence.
 
 ## Why this matters more than usual here
 
-Maestro runs with real privilege on an operator's machine. It drives a Kali
+Cassiopeia runs with real privilege on an operator's machine. It drives a Kali
 container, holds cloud and identity credentials for authorized assessments, and
-executes live exploitation against targets. A vulnerability in Maestro is
+executes live exploitation against targets. A vulnerability in Cassiopeia is
 therefore not only a risk to the operator — it is a risk to every system they are
 authorized to test.
 
@@ -47,7 +47,7 @@ Things we consider particularly serious:
 
 ## Out of scope
 
-- **Maestro doing what it is designed to do.** It sends real payloads, forges
+- **Cassiopeia doing what it is designed to do.** It sends real payloads, forges
   tokens, and reads data in order to prove impact. That is the product, not a
   vulnerability.
 - **Findings you disagree with.** A false positive is a bug — open a normal issue.
@@ -67,5 +67,5 @@ vulnerable target such as OWASP Juice Shop or NodeGoat — both of which the
 
 ## Supported versions
 
-Fixes land on the latest release. Older versions are not patched — the app
-auto-updates from a signed manifest, so staying current is the intended path.
+Fixes land on the latest release. Older versions are not patched. The app
+does not update itself, so pull and rebuild to stay current.

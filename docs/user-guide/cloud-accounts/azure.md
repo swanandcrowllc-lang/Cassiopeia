@@ -3,7 +3,7 @@
 Recipes for connecting an Azure subscription — Azure CLI session, service principal, or managed identity.
 
 > [!NOTE] At a glance
-> - **Three methods:** Azure CLI *(simplest)*, Service Principal *(production-grade)*, and Managed Identity *(Maestro runs inside Azure)*.
+> - **Three methods:** Azure CLI *(simplest)*, Service Principal *(production-grade)*, and Managed Identity *(Cassiopeia runs inside Azure)*.
 > - **Shared roles:** all three grant `Reader` + `Security Reader` at subscription scope.
 > - **Managed Identity can't be probed from the desktop** — it validates at assessment runtime.
 
@@ -72,7 +72,7 @@ Production-grade: a dedicated Azure AD application identity, scoped via role ass
 data "azurerm_subscription" "current" {}
 
 resource "azuread_application" "maestro" {
-  display_name = "Maestro Security Audit"
+  display_name = "Cassiopeia Security Audit"
 }
 
 resource "azuread_service_principal" "maestro" {
@@ -108,11 +108,11 @@ output "client_secret" {
 After `terraform apply`, paste the three outputs into the form. Rotate `azuread_application_password.maestro` annually (or sooner if compromised).
 ::: tab Manual
 1. **Azure Portal → Azure Active Directory → App registrations → New registration**.
-2. Name: `Maestro Security Audit`. Supported account types: *single tenant*. Register.
+2. Name: `Cassiopeia Security Audit`. Supported account types: *single tenant*. Register.
 3. From the app's **Overview** page, copy **Application (client) ID** and **Directory (tenant) ID**.
 4. **Certificates & secrets → Client secrets → New client secret**. Description: `maestro-audit-secret`. Expires: 12 months. **Add**. Copy the **Value** immediately — it's only shown once.
 5. Switch to **Subscriptions → \<your subscription\> → Access control (IAM) → Add → Add role assignment**.
-6. Role: **Reader**. Members: search for `Maestro Security Audit`, select it. **Review + assign**.
+6. Role: **Reader**. Members: search for `Cassiopeia Security Audit`, select it. **Review + assign**.
 7. Repeat step 6 with role **Security Reader**.
 8. Paste Tenant ID, Client ID, and the client-secret value into the form.
 :::
@@ -121,7 +121,7 @@ After `terraform apply`, paste the three outputs into the form. Rotate `azuread_
 
 ### Azure — Managed Identity
 
-For when Maestro runs inside Azure (an Azure VM, an App Service, etc.) and you want the identity to be tied to that compute rather than a separate AAD app.
+For when Cassiopeia runs inside Azure (an Azure VM, an App Service, etc.) and you want the identity to be tied to that compute rather than a separate AAD app.
 
 ::: tabs
 ::: tab Terraform
@@ -147,14 +147,14 @@ resource "azurerm_role_assignment" "security_reader" {
 }
 ```
 
-Then assign `azurerm_user_assigned_identity.maestro` to the VM / App Service where Maestro runs (e.g. via `azurerm_linux_virtual_machine.identity { type = "UserAssigned"; identity_ids = [...] }`).
+Then assign `azurerm_user_assigned_identity.maestro` to the VM / App Service where Cassiopeia runs (e.g. via `azurerm_linux_virtual_machine.identity { type = "UserAssigned"; identity_ids = [...] }`).
 ::: tab Manual
 1. **Azure Portal → Managed Identities → Create**. Subscription / resource group / region as appropriate. Name: `maestro-audit-identity`. Create.
 2. Open the identity → copy the **Object (principal) ID**.
 3. **Subscriptions → \<your subscription\> → Access control (IAM) → Add role assignment**.
 4. Role: **Reader**. Members: search by the identity's name, select. **Review + assign**.
 5. Repeat with **Security Reader**.
-6. Assign the managed identity to whichever compute hosts Maestro: VM → **Identity → User assigned → Add**, then pick `maestro-audit-identity`.
+6. Assign the managed identity to whichever compute hosts Cassiopeia: VM → **Identity → User assigned → Add**, then pick `maestro-audit-identity`.
 7. Paste the subscription ID into the form. No client secret needed.
 :::
 

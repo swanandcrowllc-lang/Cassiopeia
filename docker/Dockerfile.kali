@@ -409,7 +409,7 @@ RUN echo "=== Identity tooling smoke check ===" && \
     done
 
 # =============================================================================
-# INTERACTIVE SHELL — for the Maestro desktop terminal pane
+# INTERACTIVE SHELL — for the Cassiopeia desktop terminal pane
 # =============================================================================
 # The desktop app spawns its terminal pane inside this container (see
 # frontend/src-tauri/src/commands/terminal.rs). We install the Claude Code
@@ -470,7 +470,7 @@ RUN for t in scout prowler pacu s3scanner kube-hunter cloud_enum cloudenum shoda
     done
 
 # zsh for a nicer prompt + tmux so terminal panes can reattach across
-# Maestro app restarts (same UX as the host-side tmux sidecar we use today,
+# Cassiopeia app restarts (same UX as the host-side tmux sidecar we use today,
 # just inside the container).
 RUN apt-get update && apt-get install -y --no-install-recommends zsh tmux && rm -rf /var/lib/apt/lists/*
 

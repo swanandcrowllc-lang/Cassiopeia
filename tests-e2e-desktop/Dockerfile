@@ -1,7 +1,7 @@
 # Linux test-runner image for the desktop e2e suite.
 #
 # Brings up tauri-driver under xvfb, runs the WebdriverIO suite against a
-# pre-built Tauri binary mounted in at /app/bin/Maestro.
+# pre-built Tauri binary mounted in at /app/bin/Cassiopeia.
 #
 # Build:
 #   docker build -f tests-e2e-desktop/Dockerfile -t maestro-e2e .
@@ -57,7 +57,7 @@ RUN pnpm install --frozen-lockfile=false
 COPY tests-e2e-desktop /app/tests
 
 # Default binary location — override with MAESTRO_BINARY_PATH at run time.
-ENV MAESTRO_BINARY_PATH=/app/bin/Maestro
+ENV MAESTRO_BINARY_PATH=/app/bin/Cassiopeia
 ENV MAESTRO_TEST_BYPASS_AUTH=1
 ENV TAURI_DRIVER_HOST=127.0.0.1
 ENV TAURI_DRIVER_PORT=4444

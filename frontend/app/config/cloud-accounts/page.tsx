@@ -582,7 +582,7 @@ export default function CloudAccountsPage() {
               <p className="font-medium text-blue-400">Cloud Red Team Testing</p>
               <p className="text-muted-foreground mt-1">
                 Configure cloud accounts and Kubernetes clusters authorized for security testing.
-                Maestro will enumerate resources, analyze IAM policies, test for privilege escalation,
+                Cassiopeia will enumerate resources, analyze IAM policies, test for privilege escalation,
                 and attempt exploitation — all non-destructive. Each account is scoped to specific
                 regions and services.
               </p>
@@ -591,7 +591,7 @@ export default function CloudAccountsPage() {
         </CardContent>
       </Card>
 
-      {/* Source credentials — the identity Maestro assumes target roles FROM */}
+      {/* Source credentials — the identity Cassiopeia assumes target roles FROM */}
       <SourceCredentialsCard />
 
       {/* Cloud Accounts */}
@@ -768,7 +768,7 @@ export default function CloudAccountsPage() {
                         placeholder="default"
                       />
                       <p className="text-xs text-muted-foreground">
-                        Name of a profile from <code>~/.aws/credentials</code>. Maestro will set <code>AWS_PROFILE</code> when running tools.
+                        Name of a profile from <code>~/.aws/credentials</code>. Cassiopeia will set <code>AWS_PROFILE</code> when running tools.
                       </p>
                     </div>
                   )}
@@ -918,7 +918,7 @@ export default function CloudAccountsPage() {
                     </div>
                     {probeState.kind === 'idle' && (
                       <p className="text-xs text-muted-foreground">
-                        Maestro will run a read-only test call (e.g. <code>sts:GetCallerIdentity</code> for AWS) inside the Kali container to confirm this credential resolves. The Add Account button stays disabled until the test passes.
+                        Cassiopeia will run a read-only test call (e.g. <code>sts:GetCallerIdentity</code> for AWS) inside the Kali container to confirm this credential resolves. The Add Account button stays disabled until the test passes.
                       </p>
                     )}
                     {probeState.kind === 'success' && (
@@ -1176,13 +1176,13 @@ export default function CloudAccountsPage() {
                         placeholder="~/.kube/config"
                       />
                       <p className="text-xs text-muted-foreground">
-                        Path to the kubeconfig file Maestro should load. Defaults to <code>~/.kube/config</code> if empty.
+                        Path to the kubeconfig file Cassiopeia should load. Defaults to <code>~/.kube/config</code> if empty.
                       </p>
                     </div>
                   )}
                   {newCluster.auth_method === 'in_cluster' && (
                     <p className="text-xs text-muted-foreground">
-                      Uses the pod&apos;s mounted service-account token. Only works when Maestro itself runs inside the target cluster.
+                      Uses the pod&apos;s mounted service-account token. Only works when Cassiopeia itself runs inside the target cluster.
                     </p>
                   )}
                   <div className="space-y-2">
@@ -1322,7 +1322,7 @@ export default function CloudAccountsPage() {
 }
 
 /**
- * Source-credentials library. The AWS identities Maestro assumes target
+ * Source-credentials library. The AWS identities Cassiopeia assumes target
  * roles FROM. A deployment can hold several (different targets assumed
  * from different identities) and mark one default; the new-assessment
  * wizard pre-selects the default and lets the user override per run.
@@ -1476,7 +1476,7 @@ function SourceCredentialsCard() {
             <div>
               <CardTitle className="text-base">Source Credentials</CardTitle>
               <CardDescription>
-                AWS identities Maestro assumes target roles <span className="font-medium">from</span>.
+                AWS identities Cassiopeia assumes target roles <span className="font-medium">from</span>.
                 Add several, mark a default, and override per assessment.
               </CardDescription>
             </div>
@@ -1492,7 +1492,7 @@ function SourceCredentialsCard() {
               <DialogHeader>
                 <DialogTitle>Add source credential</DialogTitle>
                 <DialogDescription>
-                  Name it, then choose how Maestro signs in before assuming a target role. Cached to
+                  Name it, then choose how Cassiopeia signs in before assuming a target role. Cached to
                   your OS keychain.
                 </DialogDescription>
               </DialogHeader>
@@ -1527,7 +1527,7 @@ function SourceCredentialsCard() {
         ) : lib.sources.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No source credentials configured. Add one (SSO sign-in, access keys, or a named AWS CLI
-            profile) so Maestro has an identity to assume your target roles from.
+            profile) so Cassiopeia has an identity to assume your target roles from.
           </p>
         ) : (
           <div className="space-y-2">

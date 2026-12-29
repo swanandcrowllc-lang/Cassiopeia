@@ -94,7 +94,7 @@
   --popover: oklch(0.13 0.008 55);
   --popover-foreground: oklch(0.93 0.01 65);
 
-  /* Primary — Maestro Orange (brand color) */
+  /* Primary — Cassiopeia Orange (brand color) */
   --primary: oklch(0.72 0.17 55);
   --primary-foreground: oklch(0.12 0.01 55);
 
@@ -119,7 +119,7 @@
   --ring: oklch(0.72 0.17 55);
 
   /* Chart colors — Brand-anchored palette */
-  --chart-1: oklch(0.72 0.17 55);    /* Maestro Orange */
+  --chart-1: oklch(0.72 0.17 55);    /* Cassiopeia Orange */
   --chart-2: oklch(0.65 0.18 235);   /* Blue */
   --chart-3: oklch(0.65 0.18 155);   /* Emerald */
   --chart-4: oklch(0.78 0.15 65);    /* Light Amber */

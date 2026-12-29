@@ -46,7 +46,7 @@ const ALLOWED_KINDS: &[&str] = &[
     //   { "default_id": "<id|null>",
     //     "sources": [ { "id", "name", "kind": "sso|access_keys|profile",
     //                    "sso"|"access_keys"|"profile": {...} } ] }
-    // Lets a single Maestro deployment hold multiple assume-from
+    // Lets a single Cassiopeia deployment hold multiple assume-from
     // identities and pick one per assessment (default + override).
     "aws_sources",
 ];

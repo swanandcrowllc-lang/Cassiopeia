@@ -1,6 +1,6 @@
 # Tools
 
-Tune the parameters for Maestro's underlying security tools (Nmap, Nuclei, SQLMap, FFUF, Metasploit, Semgrep) and control how its AI agents behave during a workflow.
+Tune the parameters for Cassiopeia's underlying security tools (Nmap, Nuclei, SQLMap, FFUF, Metasploit, Semgrep) and control how its AI agents behave during a workflow.
 
 > [!NOTE] At a glance
 > - Find it at **Sidebar → Config → Tools** (titled **Tools & Agents** in-app).
@@ -49,7 +49,7 @@ Two cards on this tab.
 
 ## Exploit tab — Metasploit
 
-- **Check Mode Only** — a toggle (on by default). When on, Maestro only verifies whether a vulnerability exists and does not exploit it.
+- **Check Mode Only** — a toggle (on by default). When on, Cassiopeia only verifies whether a vulnerability exists and does not exploit it.
 - **Threads** — a number field (1–10).
 
 > [!IMPORTANT]
@@ -63,7 +63,7 @@ Two cards on this tab.
 
 ## Agents tab
 
-Lists Maestro's AI agents — **Recon**, **Vuln Scan**, **Web App**, **Exploit**, **Security Scan**, and **Report** — each in its own row with a one-line description. For every agent:
+Lists Cassiopeia's AI agents — **Recon**, **Vuln Scan**, **Web App**, **Exploit**, **Security Scan**, and **Report** — each in its own row with a one-line description. For every agent:
 
 - A **Switch** enables or disables the agent.
 - When enabled, three controls appear: **Timeout (minutes)** (a number field, 5–120), an **Auto-start in workflow** checkbox, and a **Requires approval** checkbox.
@@ -80,5 +80,5 @@ Each tab has two buttons at the bottom right:
 ## Where to look next
 
 - [Configuration overview](./overview.md) — the full Config section and what each page does.
-- [Scope](./scope.md) — define which targets Maestro is allowed to test before tuning how it tests them.
+- [Scope](./scope.md) — define which targets Cassiopeia is allowed to test before tuning how it tests them.
 - [Getting started](../getting-started/overview.md) — first-run setup and your first assessment.

@@ -81,7 +81,7 @@ pub const KEY_ENV_VAR: &str = "MAESTRO_ANTHROPIC_KEY";
 /// so the actual key never lives on disk — only this stub does.
 fn ensure_api_key_helper_script() -> Result<()> {
     let path = claude_home_dir()?.join(API_KEY_HELPER_FILE);
-    let script = "#!/bin/sh\n# Maestro-managed: returns the injected key for Claude Code's\n# apiKeyHelper so no interactive \"use this key?\" prompt appears.\nprintf '%s' \"${MAESTRO_ANTHROPIC_KEY:-}\"\n";
+    let script = "#!/bin/sh\n# Cassiopeia-managed: returns the injected key for Claude Code's\n# apiKeyHelper so no interactive \"use this key?\" prompt appears.\nprintf '%s' \"${MAESTRO_ANTHROPIC_KEY:-}\"\n";
     std::fs::write(&path, script)?;
     #[cfg(unix)]
     {
@@ -430,7 +430,7 @@ async fn check_oauth_in_container() -> bool {
 
 /// The Claude model every assessment session runs on.
 ///
-/// This is the single source of truth for "which Opus" Maestro drives. We
+/// This is the single source of truth for "which Opus" Cassiopeia drives. We
 /// inject it as `ANTHROPIC_MODEL` into the container env for ALL auth modes
 /// (OAuth/Max, BYO key) so the model is deterministic and decoupled
 /// from whatever the containerized `claude` CLI happens to default to. The

@@ -96,7 +96,7 @@ check_capture_id() {
 }
 
 echo "=========================================="
-echo "Maestro Cloud API Smoke Test"
+echo "Cassiopeia Cloud API Smoke Test"
 echo "  Backend: $BACKEND"
 echo "  JWT:     ${JWT:0:20}...${JWT: -10}  (${#JWT} chars)"
 echo "=========================================="
@@ -131,16 +131,16 @@ FINDING_ID=""
 
 # Projects: create → update → delete
 if check_capture_id PROJECT_ID "POST /projects"  POST  "/projects"  "200,201" \
-    '{"name":"Maestro Smoke Test","description":"Auto-created by smoke-test-cloud-api.sh, safe to delete"}'; then
+    '{"name":"Cassiopeia Smoke Test","description":"Auto-created by smoke-test-cloud-api.sh, safe to delete"}'; then
   check "PATCH /projects/{id}" PATCH "/projects/${PROJECT_ID}" "200" \
     '{"description":"Updated by smoke test"}'
 fi
 
 # Assessments: create → update → assign-to-project → lifecycle (start/cancel)
 if check_capture_id ASSESSMENT_ID "POST /assessments" POST "/assessments" "200,201" \
-    '{"type":"recon","name":"Maestro Smoke Test","targets":["smoke-test.example.invalid"],"start":false}'; then
+    '{"type":"recon","name":"Cassiopeia Smoke Test","targets":["smoke-test.example.invalid"],"start":false}'; then
   check "PATCH /assessments/{id}" PATCH "/assessments/${ASSESSMENT_ID}" "200" \
-    '{"name":"Maestro Smoke Test (renamed)"}'
+    '{"name":"Cassiopeia Smoke Test (renamed)"}'
   if [ -n "$PROJECT_ID" ]; then
     check "PUT /assessments/{id}/project (assign)" PUT "/assessments/${ASSESSMENT_ID}/project" "200,204" \
       "{\"project_id\":\"${PROJECT_ID}\"}"
@@ -153,7 +153,7 @@ fi
 
 # Findings: create → update → delete
 if check_capture_id FINDING_ID "POST /findings" POST "/findings" "200,201" \
-    '{"title":"Maestro Smoke Test Finding","severity":"info","target":"smoke-test.example.invalid","description":"Auto-created by smoke-test-cloud-api.sh","evidence":"smoke test","exploitable":"FALSE"}'; then
+    '{"title":"Cassiopeia Smoke Test Finding","severity":"info","target":"smoke-test.example.invalid","description":"Auto-created by smoke-test-cloud-api.sh","evidence":"smoke test","exploitable":"FALSE"}'; then
   check "PATCH /findings/{id}" PATCH "/findings/${FINDING_ID}" "200" \
     '{"description":"Updated by smoke test"}'
 fi
@@ -179,7 +179,7 @@ echo
 echo "${YELLOW}Repositories CRUD (v0.1.19)${RESET}"
 REPO_ID=""
 if check_capture_id REPO_ID "POST /repositories" POST "/repositories" "200,201" \
-    '{"name":"Maestro Smoke Test Repo","path":"/tmp/smoke-test","source_type":"local","languages":["typescript"]}'; then
+    '{"name":"Cassiopeia Smoke Test Repo","path":"/tmp/smoke-test","source_type":"local","languages":["typescript"]}'; then
   check "GET /repositories/{id}"   GET   "/repositories/${REPO_ID}" "200"
   check "PATCH /repositories/{id}" PATCH "/repositories/${REPO_ID}" "200" \
     '{"description":"Updated by smoke test"}'

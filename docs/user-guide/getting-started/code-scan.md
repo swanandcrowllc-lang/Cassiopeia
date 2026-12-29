@@ -4,13 +4,13 @@ Run static analysis (SAST) on a repo — catch SQL injection, hardcoded secrets,
 
 > [!NOTE] At a glance
 > - **You provide:** a local clone path to the repo.
-> - **Maestro runs:** Semgrep, Bandit, njsscan, gitleaks, and dependency audits.
+> - **Cassiopeia runs:** Semgrep, Bandit, njsscan, gitleaks, and dependency audits.
 > - **You get:** code-level findings tagged with the repo, ready to cross-reference against a live target.
 
 ## Steps
 
 1. Go to **Code Repos** → **Add Repository** → point to a local clone path (e.g. `/Users/you/work/myapp`).
-2. Maestro detects the languages and registers the repo (metadata only — your path isn't shared with teammates).
+2. Cassiopeia detects the languages and registers the repo (metadata only — your path isn't shared with teammates).
 3. Click **Scan** to run the SAST suite.
 4. Findings appear under the repo entry and on the global **Findings** page, tagged with the repo.
 

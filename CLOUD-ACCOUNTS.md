@@ -1,6 +1,6 @@
 # Cloud Accounts — Setup Guide
 
-This guide walks through connecting a cloud account to Maestro so the
+This guide walks through connecting a cloud account to Cassiopeia so the
 desktop app can run read-only cloud red team assessments against it.
 Covers AWS, Azure, GCP, and Kubernetes — each provider supports
 multiple authentication methods so you can match your existing access
@@ -8,7 +8,7 @@ posture.
 
 > **Status note.** As of v0.1.84 the **credential probe** is live —
 > click **Verify connection** in the Add Cloud Account dialog before
-> saving and Maestro will run a non-mutating test call inside the Kali
+> saving and Cassiopeia will run a non-mutating test call inside the Kali
 > container to confirm the credential resolves. The Add Account button
 > stays disabled until the probe passes. **Service / region
 > auto-discovery** (auto-populating `services_in_scope` from what the
@@ -44,7 +44,7 @@ posture.
 
 ## Why connect a cloud account
 
-A connected cloud account lets Maestro:
+A connected cloud account lets Cassiopeia:
 
 - **Enumerate cloud resources** — buckets, lambdas, IAM principals,
   RDS instances, K8s workloads, secret stores, etc.
@@ -57,7 +57,7 @@ A connected cloud account lets Maestro:
   from the same assessment to surface "this S3 bucket is reachable from
   that Lambda is reachable from that public endpoint" chains.
 
-**Maestro never performs destructive actions.** It never writes,
+**Cassiopeia never performs destructive actions.** It never writes,
 deletes, or grants. It never reads secret values (only secret
 *metadata*: who can access what). See [Security model](#security-model)
 below.
@@ -68,12 +68,12 @@ below.
 
 You'll need three things:
 
-1. **Maestro v0.1.82 or later.** Older builds have the single-pick
+1. **Cassiopeia v0.1.82 or later.** Older builds have the single-pick
    "Cloud" tile but not the auth-method-driven form.
 2. **A credential** for the cloud you want to test. See the per-provider
    sections below — different providers expect different credential
    shapes.
-3. **Authorization to test the account.** Maestro is built for red team
+3. **Authorization to test the account.** Cassiopeia is built for red team
    work, but the work still has to be legal. Don't connect anyone
    else's cloud.
 
@@ -89,9 +89,9 @@ Every cloud account has these top-level fields regardless of provider:
 | Field | Required | What it's for |
 |---|---|---|
 | **Provider** | Yes | AWS / Azure / GCP. Switches the rest of the form. |
-| **Account ID** | Yes | A name *you* pick (e.g. `aws-staging`, `azure-dev-eu`). Maestro uses this in scope rules and reports. Not the cloud's account number. |
+| **Account ID** | Yes | A name *you* pick (e.g. `aws-staging`, `azure-dev-eu`). Cassiopeia uses this in scope rules and reports. Not the cloud's account number. |
 | **AWS Account Number** / **Subscription ID** / **Project ID** | Yes | The cloud's own identifier — `123456789012` for AWS, GUID for Azure, project string for GCP. |
-| **Authentication Method** | Yes | Which credential shape Maestro will use. Drives the field block below. |
+| **Authentication Method** | Yes | Which credential shape Cassiopeia will use. Drives the field block below. |
 | **Notes** | No | Free text. Useful for "owner: platform team" or "expires 2026-09-01". |
 
 Kubernetes clusters live in a separate **K8s Clusters** section on the
@@ -101,10 +101,10 @@ same page with the same form pattern.
 
 ## AWS
 
-Maestro supports three AWS authentication methods. The recommended one
+Cassiopeia supports three AWS authentication methods. The recommended one
 for shared environments is **Assume Role**, because the role lives in
 the target account, the secret (external ID) is short-lived to rotate,
-and CloudTrail records every Maestro action as its own principal.
+and CloudTrail records every Cassiopeia action as its own principal.
 
 ### AWS Method 1 — AWS CLI Profile
 
@@ -116,7 +116,7 @@ Use when you already have an `aws sso login` session or a profile in
 - **AWS Profile Name** — the profile string from `~/.aws/credentials`
   or `~/.aws/config`, e.g. `default` or `groovy-staging-readonly`.
 
-**How Maestro uses it:** sets `AWS_PROFILE=<value>` in the Kali
+**How Cassiopeia uses it:** sets `AWS_PROFILE=<value>` in the Kali
 container before running tools. Any SDK calls inherit credentials from
 the profile.
 
@@ -218,7 +218,7 @@ Addendum inline policy:
 ```
 
 Note: `secretsmanager:GetSecretValue` is **intentionally not granted**.
-Maestro reads which secrets *exist* and who can access them, never the
+Cassiopeia reads which secrets *exist* and who can access them, never the
 secret material itself.
 
 > **Reference Terraform**: this exact role + trust policy + addendum
@@ -251,13 +251,13 @@ IAM user directly. Same scope, just a different credential shape.
 
 Use when you have an existing `az login` session.
 
-**Fields on the form:** none beyond Subscription ID. Maestro shells
+**Fields on the form:** none beyond Subscription ID. Cassiopeia shells
 out to the `az` CLI inside the Kali container, which will use the
 authenticated session.
 
 **Caveat:** the `az login` session must be active inside the container,
 not just on your host. Run `az login --use-device-code` from the
-Maestro terminal tab once before launching an assessment.
+Cassiopeia terminal tab once before launching an assessment.
 
 ### Azure Method 2 — Service Principal
 
@@ -283,11 +283,11 @@ Custom permissions if you'd rather not use built-in roles: see
 
 ### Azure Method 3 — Managed Identity
 
-Use when Maestro runs *inside* Azure (a test VM, App Service, etc.)
+Use when Cassiopeia runs *inside* Azure (a test VM, App Service, etc.)
 that has a system-assigned or user-assigned identity. Rare for the
 desktop app but supported for parity.
 
-**Fields on the form:** none. Maestro uses
+**Fields on the form:** none. Cassiopeia uses
 `DefaultAzureCredential()` which picks up the identity automatically.
 
 **Setup:** assign the same built-in roles as Method 2 to the managed
@@ -305,7 +305,7 @@ Kali container.
 **Fields on the form:** Project ID only.
 
 **Caveat:** ADC tokens have a short lifetime. Refresh by re-running
-`gcloud auth application-default login` in the Maestro terminal tab
+`gcloud auth application-default login` in the Cassiopeia terminal tab
 when you start to see 401s.
 
 ### GCP Method 2 — Service Account JSON
@@ -340,7 +340,7 @@ production path.
 | `roles/storage.objectViewer` (optional) | Bucket object listing — grant only if you want object-level scanning |
 
 **Do not grant** `roles/secretmanager.secretAccessor` or
-`roles/owner` / `roles/editor`. Maestro doesn't need them.
+`roles/owner` / `roles/editor`. Cassiopeia doesn't need them.
 
 ---
 
@@ -359,7 +359,7 @@ Use when you have a kubeconfig file pointing at the target cluster.
   Defaults to `~/.kube/config` if blank.
 
 **Minimum RBAC:** create a `ClusterRole` granting `get`/`list`/`watch`
-on the resources Maestro reads, plus a `ClusterRoleBinding` to the
+on the resources Cassiopeia reads, plus a `ClusterRoleBinding` to the
 service account or user the kubeconfig authenticates as.
 
 ```yaml
@@ -376,27 +376,27 @@ rules:
     verbs: ["get", "list", "watch"]
 ```
 
-(`secrets` *are* in the `""` apiGroup, so this binding lets Maestro
+(`secrets` *are* in the `""` apiGroup, so this binding lets Cassiopeia
 list and inspect them. Secret *values* are read; this is intentional
 on K8s because secrets routinely contain misconfig'd values worth
 flagging — and there's no equivalent of cloud "metadata only" mode.
-If you'd rather Maestro skip secrets entirely, omit `secrets` from the
+If you'd rather Cassiopeia skip secrets entirely, omit `secrets` from the
 binding by adjusting the rule.)
 
 ### K8s Method 2 — In-cluster service account
 
-Use when Maestro itself runs as a pod inside the target cluster.
+Use when Cassiopeia itself runs as a pod inside the target cluster.
 
 **Fields on the form:** none.
 
 **Setup:** create the same `ClusterRole` as Method 1, bind to the
-service account assigned to Maestro's pod.
+service account assigned to Cassiopeia's pod.
 
 ---
 
 ## Minimum permissions reference
 
-A compressed view of the smallest set that lets Maestro do useful work
+A compressed view of the smallest set that lets Cassiopeia do useful work
 per provider. Use this when you can't grant a built-in role.
 
 | Provider | Method | Floor |
@@ -407,7 +407,7 @@ per provider. Use this when you can't grant a built-in role.
 | K8s | any | ClusterRole granting `get`/`list`/`watch` on `*` |
 
 You can scope down further (per-region, per-resource-group, per-
-namespace) — Maestro will report which checks were blocked and you can
+namespace) — Cassiopeia will report which checks were blocked and you can
 loosen as needed.
 
 ---
@@ -415,7 +415,7 @@ loosen as needed.
 ## What the credential probe checks
 
 Live as of v0.1.84. When you click **Verify connection** on the form,
-Maestro runs a single non-mutating call inside the Kali container
+Cassiopeia runs a single non-mutating call inside the Kali container
 appropriate to the provider + auth method:
 
 | Provider | Method | Probe call |
@@ -425,7 +425,7 @@ appropriate to the provider + auth method:
 | AWS | assume_role | `aws sts assume-role` (using the container's default credential chain as the source identity) |
 | Azure | cli | `az account show` |
 | Azure | service_principal | OAuth token request against `login.microsoftonline.com` |
-| Azure | managed_identity | IMDS probe — only succeeds when Maestro is running inside Azure |
+| Azure | managed_identity | IMDS probe — only succeeds when Cassiopeia is running inside Azure |
 | GCP | adc | `gcloud auth application-default print-access-token` |
 | GCP | service_account | Same, after writing the pasted JSON to a tempfile via `GOOGLE_APPLICATION_CREDENTIALS` |
 
@@ -433,7 +433,7 @@ appropriate to the provider + auth method:
 state and re-disables the Add Account button — a stale "ok" can't
 slip a different credential through the form.
 
-**Two cells can't be probed from the desktop** (they require Maestro
+**Two cells can't be probed from the desktop** (they require Cassiopeia
 to be running inside the target environment): Azure × Managed Identity
 and K8s × In-cluster. Saving these still works, with no probe gate;
 you should validate them out-of-band before launching an assessment.
@@ -466,7 +466,7 @@ reach. **Add Account** stays disabled until the probe returns OK.
   the JSON into the form, and never regenerate unless rotating.
 
 **Kubeconfig path resolves to nothing inside the container**
-- Maestro mounts `~/.kube/` from your host into the container by
+- Cassiopeia mounts `~/.kube/` from your host into the container by
   default. If you've put kubeconfig somewhere else, give the *host*
   path, not a container path.
 
@@ -474,13 +474,13 @@ reach. **Add Account** stays disabled until the probe returns OK.
 
 ## Security model
 
-Maestro's cloud testing is **strictly read-only**. The recommended IAM
+Cassiopeia's cloud testing is **strictly read-only**. The recommended IAM
 configurations omit every write or destructive action. Specifically:
 
 - **No mutating actions are ever called.** No `Put*`, `Create*`,
   `Delete*`, `Update*`. The credential probe is `GetCallerIdentity` /
   equivalent — read-only by definition.
-- **No secret *values* are read on AWS or GCP.** Maestro reads
+- **No secret *values* are read on AWS or GCP.** Cassiopeia reads
   `secretsmanager:DescribeSecret` and `GetResourcePolicy` but
   intentionally not `GetSecretValue`. Same for GCP — `viewer` not
   `accessor`.
@@ -490,7 +490,7 @@ configurations omit every write or destructive action. Specifically:
   promoted to the macOS Keychain).
 - **Every API call is logged.** The MCP server records every tool
   invocation including the provider and method. Audit your assessment
-  history at `~/.kali-mcp-pentest/` / via the Maestro UI.
+  history at `~/.kali-mcp-pentest/` / via the Cassiopeia UI.
 
-If anything in this guide doesn't match what Maestro is actually doing,
+If anything in this guide doesn't match what Cassiopeia is actually doing,
 that's a bug — file it.

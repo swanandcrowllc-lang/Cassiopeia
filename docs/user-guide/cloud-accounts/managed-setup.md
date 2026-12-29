@@ -1,11 +1,11 @@
 # Managed Setup (Teams & Multiple Accounts)
 
-How an infrastructure owner makes the per-org Maestro backend broker read-only credentials for one or several AWS accounts — so operators run cloud assessments with **zero AWS keys on their laptops**.
+How an infrastructure owner makes the per-org Cassiopeia backend broker read-only credentials for one or several AWS accounts — so operators run cloud assessments with **zero AWS keys on their laptops**.
 
 > [!NOTE] At a glance
-> - **Who this is for:** the person who owns your Maestro deployment (the `customer-deploy` Terraform stack). Day-to-day operators do nothing — they just launch assessments.
+> - **Who this is for:** the person who owns your Cassiopeia deployment (the `customer-deploy` Terraform stack). Day-to-day operators do nothing — they just launch assessments.
 > - **One-time setup:** wire two Terraform stacks together so the backend's task role can assume a read-only role in each account you want assessed.
-> - **Two shapes:** *single account* (assess the account Maestro runs in) and *cross-account* (deploy once, assess a sibling account in the same org). The second is the multi-environment case.
+> - **Two shapes:** *single account* (assess the account Cassiopeia runs in) and *cross-account* (deploy once, assess a sibling account in the same org). The second is the multi-environment case.
 
 > [!TIP] New here?
 > Read [Cloud Accounts overview](./overview.md) first for the managed-vs-self-managed decision. This page is the hands-on setup for the **managed** model.
@@ -23,19 +23,19 @@ Both stacks live in the infrastructure repo:
 
 | Stack | Where you apply it | What it does |
 | --- | --- | --- |
-| `customer-deploy` | The account Maestro **runs in** | Deploys the backend; outputs `task_role_arn`. |
+| `customer-deploy` | The account Cassiopeia **runs in** | Deploys the backend; outputs `task_role_arn`. |
 | `customer-cloud-assessment` | Each account you want **assessed** | Creates `MaestroSecurityAudit` and its trust policy. |
 
 ## Before you start
 
 1. **`customer-deploy` is already applied** in your deployment account and the backend is healthy. (See the customer deployment guide.) You'll need its `task_role_arn` output — it follows the predictable form `arn:aws:iam::<deploy-account-id>:role/pentest-<environment>-ecs-task` (`environment` defaults to `prod`).
 2. **Terraform with IAM-admin permissions** in every account you'll create the assessment role in.
-3. Decide your topology: are you assessing the **same** account Maestro runs in, or a **separate** account? Pick the matching section below.
+3. Decide your topology: are you assessing the **same** account Cassiopeia runs in, or a **separate** account? Pick the matching section below.
 
 > [!IMPORTANT] The assessment role is strictly read-only
 > `MaestroSecurityAudit` attaches the AWS-managed `SecurityAudit` policy plus a small read-only addendum (Lambda source, secret *metadata* — never `GetSecretValue`, S3 bucket policies, Step Functions / EventBridge, CodeBuild). It grants **no** write, delete, or create permissions anywhere. The assessment tools mirror this — they default to non-mutating, with the few active probes (Lambda URL invocation, S3 public-write test, secret-value reads) opt-in — so the role and the tooling are read-only on both ends.
 
-## Single account — Maestro assesses the account it runs in
+## Single account — Cassiopeia assesses the account it runs in
 
 This is the common case for an org with one AWS account.
 
@@ -89,7 +89,7 @@ terraform apply
 
 ### Step 3 — Add the account in the desktop
 
-Sidebar → **Config → Cloud Accounts → Add Account** → **AWS**, paste the `MaestroSecurityAudit` Role ARN, save. At assessment time, leave the **Assume from** picker on **"Maestro cloud — managed"** (the default) and launch.
+Sidebar → **Config → Cloud Accounts → Add Account** → **AWS**, paste the `MaestroSecurityAudit` Role ARN, save. At assessment time, leave the **Assume from** picker on **"Cassiopeia cloud — managed"** (the default) and launch.
 
 ## Multiple accounts — deploy in one, assess another
 
@@ -132,7 +132,7 @@ terraform apply
 
 ### Step 3 — Add account B in the desktop
 
-**Config → Cloud Accounts → Add Account → AWS**, friendly ID e.g. `aws-prod-b`, AWS Account Number `<target-account-id>`, paste B's `MaestroSecurityAudit` Role ARN. Leave **Assume from** on "Maestro cloud — managed".
+**Config → Cloud Accounts → Add Account → AWS**, friendly ID e.g. `aws-prod-b`, AWS Account Number `<target-account-id>`, paste B's `MaestroSecurityAudit` Role ARN. Leave **Assume from** on "Cassiopeia cloud — managed".
 
 > [!WARNING] One default broker role per deployment today
 > `customer-deploy`'s `assessment_role_arn` is a single value — the deployment's task role is granted `sts:AssumeRole` on exactly **one** assessment role, which is also the default the backend brokers. That's all you need to assess **one** target account.
@@ -147,7 +147,7 @@ terraform apply
 The honest test is a real assessment:
 
 1. **New Assessment → Step 1**, enable the **Cloud** tile, pick the account you added, choose regions.
-2. Launch with **Assume from = "Maestro cloud — managed"**.
+2. Launch with **Assume from = "Cassiopeia cloud — managed"**.
 3. Confirm in the target account's **CloudTrail** that you see `AssumeRole` events with a session name like `maestro-<email>-<org>-…`. That's proof the broker hop worked and is attributed to the right user.
 
 ## Troubleshooting

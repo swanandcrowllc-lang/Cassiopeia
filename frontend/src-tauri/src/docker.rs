@@ -18,13 +18,13 @@ use crate::error::{AppError, Result};
 use crate::process_ext::NoWindow;
 
 /// Container image the desktop app expects to run. Pinned to a GHCR tag
-/// at build time so a given Maestro version always pairs with a known
+/// at build time so a given Cassiopeia version always pairs with a known
 /// toolkit version — release-desktop.yml sets `KALI_IMAGE` as a build
 /// env var; local dev builds fall back to `:latest`.
 ///
 /// Image source: https://github.com/Shmalex405/kali-mcp-pentest/pkgs/container/docker-kali
 ///
-/// That registry is private and available to Maestro subscribers. A
+/// That registry is private and available to Cassiopeia subscribers. A
 /// self-hosted build has no access to it and instead builds the identical
 /// image from `docker/Dockerfile.kali` (Apache-2.0, and the same definition CI
 /// publishes) via `scripts/build-self-host-toolkit.sh`, then sets `KALI_IMAGE`
@@ -284,7 +284,7 @@ impl DockerManager {
             .await?
         {
             // OBTAIN-BEFORE-TEARDOWN (enterprise invariant: always up).
-            // Drift can mean the pinned image changed (a Maestro upgrade
+            // Drift can mean the pinned image changed (a Cassiopeia upgrade
             // pins a new :v{version} tag). NEVER remove a working container
             // until the replacement image is actually in hand — otherwise a
             // failed pull (expired cloud session, offline, GHCR hiccup)
@@ -336,7 +336,7 @@ impl DockerManager {
                     // CARGO_MANIFEST_DIR build fallback).
                     return Err(AppError::Config(format!(
                         "Toolkit image {} isn't available locally and couldn't be downloaded ({}). \
-                         Sign in to Maestro Cloud so the desktop can fetch the licensed toolkit, then retry.",
+                         Sign in to Cassiopeia Cloud so the desktop can fetch the licensed toolkit, then retry.",
                         kali_image(),
                         e
                     )));
@@ -389,7 +389,7 @@ impl DockerManager {
         }
 
         // New image is now active — opportunistically remove any older
-        // Kali image versions left over from previous Maestro upgrades.
+        // Kali image versions left over from previous Cassiopeia upgrades.
         // Best-effort: errors are logged inside, never block startup.
         let status = self
             .bounded("read container status", self.get_container_status())
@@ -492,7 +492,7 @@ impl DockerManager {
         // Block writes from inside the container to anything outside a
         // narrow allow-list. This prevents the assessment terminal from
         // being misused as a general dev workspace — claude/codex can no
-        // longer modify Maestro source, append to ~/.zshrc, overwrite
+        // longer modify Cassiopeia source, append to ~/.zshrc, overwrite
         // ~/.ssh/authorized_keys, or write into customer repos. Reads
         // stay broad so SAST scanners and slash-command discovery keep
         // working. Read-side scoping (Tier 2) and network egress
@@ -502,7 +502,7 @@ impl DockerManager {
             // -- Writable carve-outs (the ONLY paths inside the container
             // where writes succeed outside the per-engagement workspace) --
             //
-            // /app/config : Maestro state (cloud-session.json,
+            // /app/config : Cassiopeia state (cloud-session.json,
             //   credentials-merged.json, integrations.yml, scratch).
             //   Same host dir as the legacy /mnt/host-home/.kali-mcp-pentest
             //   bind below — two container paths into the same host dir.
@@ -545,7 +545,7 @@ impl DockerManager {
         //
         // The source tree itself (.claude/, src/, frontend/, etc.) stays RO
         // because nothing here mounts it — only `reports/`, `logs/`, `data/`
-        // are writable. Scoped enough that claude can't modify Maestro
+        // are writable. Scoped enough that claude can't modify Cassiopeia
         // source while still being able to do its actual job.
         //
         // For customers without the kali-mcp-pentest source repo on disk,
@@ -575,7 +575,7 @@ impl DockerManager {
         // home (SSH keys, AWS creds, browser profiles, every other
         // repo). Now the container can only READ:
         //
-        //   - The Maestro project itself (for slash commands, agent
+        //   - The Cassiopeia project itself (for slash commands, agent
         //     prompts, skills, test-matrix.yml)
         //   - Each LOCAL repo the user has explicitly added via the
         //     desktop's Code Repositories page (registry written by
@@ -626,7 +626,7 @@ impl DockerManager {
             //
             // After this version, an empty registry produces NO host-home
             // RO mount. The container can still:
-            //   - Read the Maestro project itself (slash commands, agent
+            //   - Read the Cassiopeia project itself (slash commands, agent
             //     prompts, skills) — bound above
             //   - RW its own state (/app/config, /root/.claude, /root/.codex)
             //   - RW the carved-out reports/logs/data dirs
@@ -1090,7 +1090,7 @@ impl DockerManager {
                 self.pull_image().await.map_err(|e| {
                     AppError::Config(format!(
                         "Licensed toolkit image {} couldn't be downloaded ({}). \
-                         Re-sign into Maestro Cloud (Settings → Cloud), then retry.",
+                         Re-sign into Cassiopeia Cloud (Settings → Cloud), then retry.",
                         kali_image(),
                         e
                     ))
@@ -1226,7 +1226,7 @@ impl DockerManager {
 
     /// When the pinned toolkit tag (`kali_image()`) isn't present locally,
     /// look for another locally-cached image under the SAME repository (a
-    /// prior Maestro version's toolkit) that is the right platform (amd64)
+    /// prior Cassiopeia version's toolkit) that is the right platform (amd64)
     /// and retag it to the pinned tag. Returns `Ok(true)` when one was aliased.
     ///
     /// Every release pins `KALI_IMAGE` to `:v{version}`, but a bump that does
@@ -1336,7 +1336,7 @@ impl DockerManager {
 
     /// True when the image repository names a registry/namespace path
     /// (`ghcr.io/org/docker-kali`) rather than a bare local name
-    /// (`maestro-toolkit`). Only registry images are Maestro's to clean up:
+    /// (`maestro-toolkit`). Only registry images are Cassiopeia's to clean up:
     /// a bare name is a locally built image, and its other tags (`:previous`,
     /// `:backup`) are the user's own versions, not leftover upgrades.
     fn is_registry_repo(repo_prefix: &str) -> bool {
@@ -1375,8 +1375,8 @@ impl DockerManager {
         format!("/run/desktop/mnt/host/{drive}/{path}{rest}")
     }
 
-    /// Remove old Kali image versions left over from previous Maestro
-    /// upgrades. Each Maestro release pins `KALI_IMAGE` to a new GHCR
+    /// Remove old Kali image versions left over from previous Cassiopeia
+    /// upgrades. Each Cassiopeia release pins `KALI_IMAGE` to a new GHCR
     /// tag (e.g. `:v0.1.77`), so without explicit cleanup every upgrade
     /// adds another ~21 GB Kali image to the host while the previous
     /// versions stay tagged and cached. This scans local images that
@@ -1472,7 +1472,7 @@ impl DockerManager {
     }
 
     /// Pull the Kali image from GHCR. Streams progress lines to `tracing`
-    /// so users can watch `~/Library/Logs/Maestro` for a heartbeat during
+    /// so users can watch `~/Library/Logs/Cassiopeia` for a heartbeat during
     /// a cold-install; the startup gate surfaces coarser progress via the
     /// `kali-pull-progress` event emitted below when an AppHandle is
     /// provided.
@@ -1480,7 +1480,7 @@ impl DockerManager {
         // Use the brokered credential when present so the container lifecycle
         // pulls the PRIVATE toolkit image authenticated. Anonymous (None) only
         // happens when no credential was cached — which can't pull the private
-        // image, so the caller surfaces an honest "sign into Maestro Cloud".
+        // image, so the caller surfaces an honest "sign into Cassiopeia Cloud".
         let auth = self.registry_credentials.as_ref().map(|c| {
             bollard::auth::DockerCredentials {
                 username: Some(c.username.clone()),

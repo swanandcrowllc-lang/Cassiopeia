@@ -1,4 +1,4 @@
-name: Deploy Maestro Web
+name: Deploy Cassiopeia Web
 
 on:
   workflow_dispatch:

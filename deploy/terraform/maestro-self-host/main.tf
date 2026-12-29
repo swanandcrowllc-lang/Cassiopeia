@@ -1,5 +1,5 @@
 # =============================================================================
-# Maestro — Self-Hosted Deployment
+# Cassiopeia — Self-Hosted Deployment
 # =============================================================================
 #
 # The open-core deployment path. Everything runs in YOUR AWS account under YOUR
@@ -21,7 +21,7 @@
 #   - VPC (new, or bring your own)
 #   - RDS PostgreSQL
 #   - S3 bucket for reports
-#   - ECS Fargate running the Maestro backend + an ALB
+#   - ECS Fargate running the Cassiopeia backend + an ALB
 #   - ACM certificate for api_domain, DNS-validated in your zone
 #   - A Cognito user pool, app clients, groups, and a Hosted UI prefix domain
 #   - Optionally, an OAST listener for blind-vulnerability verification

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Drive Maestro from Claude Code (or any MCP client) — no desktop app required.
+# Drive Cassiopeia from Claude Code (or any MCP client) — no desktop app required.
 #
 # This gets everything the `.mcp.json` server needs running:
 #   1. the Kali toolkit container (named `kali-pentest`, where tools execute)
@@ -54,7 +54,7 @@ ok "MCP server built (mcp-server/dist/index.js)"
 # ── Done ─────────────────────────────────────────────────────────────────────
 cat <<EOF
 
-$(printf '\033[1;32mReady.\033[0m') Two commands to start driving Maestro from Claude Code:
+$(printf '\033[1;32mReady.\033[0m') Two commands to start driving Cassiopeia from Claude Code:
 
   export CLAUDE_PROJECT_DIR="$REPO_ROOT"
   claude

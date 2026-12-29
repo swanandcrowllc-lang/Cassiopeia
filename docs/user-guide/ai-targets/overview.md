@@ -1,10 +1,10 @@
 # Overview
 
-How to put an AI/LLM system in scope so Maestro can red-team it — a chatbot, a tool-using agent, a RAG app, an MCP server, or a raw model API that you own.
+How to put an AI/LLM system in scope so Cassiopeia can red-team it — a chatbot, a tool-using agent, a RAG app, an MCP server, or a raw model API that you own.
 
 > [!NOTE] At a glance
 > - **What it unlocks:** the **AI / LLM** assessment — prompt injection, jailbreak, system-prompt leakage, sensitive disclosure, improper output handling, excessive agency, RAG isolation, and MCP tool-poisoning, mapped to the OWASP Top 10 for LLM Applications (2025) + MITRE ATLAS.
-> - **You declare the target; we probe it.** Maestro does not auto-discover AI endpoints — you add an entry under **Config → AI Targets**, and `ai-recon` fingerprints what's actually behind it.
+> - **You declare the target; we probe it.** Cassiopeia does not auto-discover AI endpoints — you add an entry under **Config → AI Targets**, and `ai-recon` fingerprints what's actually behind it.
 > - **Fail-closed & scope-gated:** no `ai_targets` entry, no AI testing. Only your own systems — never the upstream model provider.
 > - **Safe by design:** consumption is probe-only, excessive agency is *capability-not-execution* (we capture the tool call, never fire it), and no persistent poisoning.
 

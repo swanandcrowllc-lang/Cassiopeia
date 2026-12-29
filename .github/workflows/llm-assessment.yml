@@ -1,8 +1,8 @@
-name: LLM Assessment (Maestro proving run)
+name: LLM Assessment (Cassiopeia proving run)
 
 # SKELETON / SCAFFOLD — not yet a trusted gate. See tests-e2e-assessment/run-llm.sh.
 #
-# This is the proving run for the ACTUAL PRODUCT: Maestro (Claude Code) orchestrating
+# This is the proving run for the ACTUAL PRODUCT: Cassiopeia (Claude Code) orchestrating
 # the agent team against known-vulnerable targets, scored by the SAME assertions as
 # the deterministic harness (assert.mjs). It complements e2e-assessment.yml, which
 # proves the cheap deterministic engine + plumbing; this proves the LLM-orchestrated
@@ -48,7 +48,7 @@ concurrency:
 
 jobs:
   llm-assessment:
-    name: Maestro proving run (Juice Shop + NodeGoat)
+    name: Cassiopeia proving run (Juice Shop + NodeGoat)
     runs-on: ubuntu-latest
     timeout-minutes: 120 # a full LLM assessment is 30–90 min
     steps:
@@ -67,7 +67,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.KALI_GHCR_PAT || secrets.GITHUB_TOKEN }}
 
-      - name: Run the Maestro proving assessment
+      - name: Run the Cassiopeia proving assessment
         env:
           KALI_IMAGE: ${{ vars.KALI_IMAGE || 'ghcr.io/shmalex405/docker-kali:latest' }}
           JUICE_SHOP_IMAGE: ${{ vars.JUICE_SHOP_IMAGE || 'bkimminich/juice-shop:latest' }}
@@ -87,7 +87,7 @@ jobs:
             node -e '
               const r=require(process.argv[1]);
               const l=(s)=>console.log(s);
-              l("## Maestro trace report — `"+r.executionId+"`");
+              l("## Cassiopeia trace report — `"+r.executionId+"`");
               l("");
               l("- verdict: **"+r.success.verdict+"** (ok="+r.success.ok+")");
               l("- subagent spawns: "+r.counts.subagentSpawns+(r.deadEnds&&r.deadEnds.degenerateRun?" ⚠️ DEGENERATE":""));

@@ -1,6 +1,6 @@
-# Quick start — drive Maestro from Claude Code (no desktop app)
+# Quick start — drive Cassiopeia from Claude Code (no desktop app)
 
-Run Maestro's assessment engine straight from a **Claude Code** terminal session,
+Run Cassiopeia's assessment engine straight from a **Claude Code** terminal session,
 the same way the desktop app's Claude tab does, without installing the desktop
 app. You get the same ~227 tools, the same agents, the same reports — the desktop
 app is just one MCP client; Claude Code is another.
@@ -15,7 +15,7 @@ If you'd rather use the packaged desktop app, see
 - **Docker**, running (~30 GB free for the toolkit image)
 - **Node 20+**
 - **[Claude Code](https://claude.com/claude-code)** and your own Anthropic
-  account (sign in with a Claude subscription, or an `ANTHROPIC_API_KEY`). Maestro
+  account (sign in with a Claude subscription, or an `ANTHROPIC_API_KEY`). Cassiopeia
   ships no LLM — you bring your own. Nothing is sent to Groovy Security.
 
 ---
@@ -83,7 +83,7 @@ or the server fails to connect (`CONNECTION_CLOSED` / `MODULE_NOT_FOUND`).
 
 - **Scope is enforced, and it's yours to set.** Nothing runs against a target
   until it's in `config/scope.yml`. Only add targets you are authorized to test —
-  Maestro sends real payloads, forges tokens and reads data. See [`NOTICE`](NOTICE).
+  Cassiopeia sends real payloads, forges tokens and reads data. See [`NOTICE`](NOTICE).
 
 - **Anthropic Cyber Verification Program.** Sustained exploitation is exactly what
   Anthropic's safeguards look for, so on an un-enrolled account the

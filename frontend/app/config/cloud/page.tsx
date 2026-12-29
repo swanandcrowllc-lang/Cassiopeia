@@ -62,7 +62,7 @@ export default function CloudAccountsPage() {
       <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold">Cloud Sync</h1>
-          <p className="text-muted-foreground">Manage your Maestro backend connections</p>
+          <p className="text-muted-foreground">Manage your Cassiopeia backend connections</p>
         </div>
         <div className="space-y-3">
           <Skeleton className="h-24 w-full" />
@@ -81,7 +81,7 @@ export default function CloudAccountsPage() {
         <div>
           <h1 className="text-3xl font-bold">Cloud Sync</h1>
           <p className="text-muted-foreground">
-            Connect Maestro to your self-hosted backend and choose which one your assessments sync to.
+            Connect Cassiopeia to your self-hosted backend and choose which one your assessments sync to.
           </p>
         </div>
         <Button onClick={() => router.push('/config/cloud/new')}>
@@ -97,7 +97,7 @@ export default function CloudAccountsPage() {
             <AlertTriangle className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
             <div className="text-sm space-y-1">
               <p className="font-medium text-amber-400">
-                This is your connection to your organization&apos;s Maestro cloud backend
+                This is your connection to your organization&apos;s Cassiopeia cloud backend
               </p>
               <p className="text-muted-foreground">
                 It was configured automatically during onboarding (from your work email) — the API

@@ -547,7 +547,7 @@ export default function IdentityTargetsPage() {
             <div className="text-sm">
               <p className="font-medium text-blue-400">Identity Red Team Testing</p>
               <p className="text-muted-foreground mt-1">
-                Configure identity providers authorized for security testing. Maestro enumerates
+                Configure identity providers authorized for security testing. Cassiopeia enumerates
                 users, roles, and policies, maps privilege-escalation paths, and attempts
                 non-destructive exploitation. The Lockout Mandate is enforced — accounts you list
                 under exclusions are never touched.
@@ -937,7 +937,7 @@ export default function IdentityTargetsPage() {
                     </div>
                     {probeState.kind === 'idle' && (
                       <p className="text-xs text-muted-foreground">
-                        Maestro runs a read-only test call against the IDP inside the Kali container
+                        Cassiopeia runs a read-only test call against the IDP inside the Kali container
                         to confirm this credential resolves. The save button stays disabled until the
                         test passes.
                       </p>

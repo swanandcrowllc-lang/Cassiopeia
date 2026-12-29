@@ -1,4 +1,4 @@
-//! Wire types shared between the Maestro desktop shell (Tauri) and the Rust
+//! Wire types shared between the Cassiopeia desktop shell (Tauri) and the Rust
 //! backend (`backend-rs`). These mirror the JSON shapes that the Python
 //! FastAPI backend emits in `backend/app/models/schemas.py`, so either
 //! backend implementation can be driven by the same desktop binary.

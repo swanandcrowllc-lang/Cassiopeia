@@ -189,7 +189,7 @@ fn distribution() -> &'static str {
 }
 
 /// Path of the on-disk config. Same directory the container already
-/// bind-mounts, so an operator managing one Maestro install has one place to
+/// bind-mounts, so an operator managing one Cassiopeia install has one place to
 /// look.
 fn config_path() -> Option<PathBuf> {
     dirs::home_dir().map(|h| h.join(".kali-mcp-pentest").join("self-host.json"))
@@ -246,7 +246,7 @@ fn from_file() -> Result<Option<SelfHostConfig>> {
     let raw = std::fs::read_to_string(&path)?;
     let cfg: SelfHostConfig = serde_json::from_str(&raw).map_err(|e| {
         AppError::Config(format!(
-            "{} is not valid Maestro self-host config: {}. \
+            "{} is not valid Cassiopeia self-host config: {}. \
              Expected a JSON object with backendUrl, cognitoRegion, \
              cognitoUserPoolId, and cognitoClientId.",
             path.display(),
@@ -294,7 +294,7 @@ pub struct SelfHostStatus {
     pub distribution: String,
     /// Whether a config file exists on disk (as opposed to env vars or the
     /// build default). Only a file can be cleared, so this gates the return
-    /// door — an operator who configured Maestro through `MAESTRO_*` env vars
+    /// door — an operator who configured Cassiopeia through `MAESTRO_*` env vars
     /// has to unset those, and a button could not do it for them.
     pub from_file: bool,
 }
@@ -461,7 +461,7 @@ pub fn is_local_deployment() -> bool {
 pub async fn set_deployment_config(config_json: String) -> Result<SelfHostConfig> {
     let cfg: SelfHostConfig = serde_json::from_str(&config_json).map_err(|e| {
         AppError::Config(format!(
-            "That is not a valid Maestro deployment config: {e}. Paste the \
+            "That is not a valid Cassiopeia deployment config: {e}. Paste the \
              output of `terraform output -raw desktop_self_host_json`."
         ))
     })?;

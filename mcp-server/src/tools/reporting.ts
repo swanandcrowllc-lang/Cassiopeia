@@ -609,7 +609,7 @@ export const reportingHandlers: Record<string, Function> = {
       finding.evidence ? `\n### Evidence\n\`\`\`\n${String(finding.evidence).slice(0, 4000)}\n\`\`\`` : "",
       ``,
       `---`,
-      `> Opened as a **draft** by Maestro from an approved security finding. Review the diff before merging.`,
+      `> Opened as a **draft** by Cassiopeia from an approved security finding. Review the diff before merging.`,
       jiraKey ? `> Linked Jira issue: **${jiraKey}**` : "",
     ]
       .filter(Boolean)
@@ -1110,7 +1110,7 @@ export const reportingHandlers: Record<string, Function> = {
       // findings and reports are already recorded here; the desktop copies
       // them in and the user closes the run from the app. Say so plainly
       // instead of failing — an error here used to send agents looking for
-      // workarounds, including patching Maestro's own database code.
+      // workarounds, including patching Cassiopeia's own database code.
       const findings = await getFindingsForAssessment(assessment_id);
       const reports = countReportsForAssessment(assessment_id);
       return JSON.stringify({
@@ -1120,8 +1120,8 @@ export const reportingHandlers: Record<string, Function> = {
         reports_recorded: reports,
         message:
           "Local mode: nothing to promote. This assessment's findings and reports are " +
-          "recorded in the engine, and the Maestro desktop app copies them into its own " +
-          "database. Ask the user to click 'Complete assessment' in the Maestro app to " +
+          "recorded in the engine, and the Cassiopeia desktop app copies them into its own " +
+          "database. Ask the user to click 'Complete assessment' in the Cassiopeia app to " +
           "close the run. Do not try to change the assessment status or the desktop " +
           "database yourself.",
       });

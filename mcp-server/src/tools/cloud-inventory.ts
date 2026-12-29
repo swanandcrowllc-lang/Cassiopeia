@@ -532,7 +532,7 @@ export const cloudInventoryHandlers: Record<string, Function> = {
         ok: false,
         error:
           "No active cloud session — inventory built but NOT promoted (local-only run). " +
-          "Open Maestro / sign in to persist cloud inventory to the dashboard.",
+          "Open Cassiopeia / sign in to persist cloud inventory to the dashboard.",
       });
     }
 

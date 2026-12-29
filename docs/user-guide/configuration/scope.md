@@ -1,12 +1,12 @@
 # Scope
 
-Authorize the targets Maestro is allowed to test — domains, IP ranges, and exclusions.
+Authorize the targets Cassiopeia is allowed to test — domains, IP ranges, and exclusions.
 
 > [!NOTE] At a glance
 > - Open it from **Sidebar → Config → Scope**.
 > - Add allowed targets under three tabs: **Networks** (CIDR ranges), **Domains** (domain patterns), and **Exclusions** (never-test list).
 > - Use the **Test Scope Validation** box to check whether a target is in scope before you run an assessment.
-> - Anything not explicitly authorized is refused — Maestro will not test it.
+> - Anything not explicitly authorized is refused — Cassiopeia will not test it.
 
 ## Step 1 — Open the Scope page
 
@@ -48,30 +48,30 @@ Open the **Exclusions** tab and click **Add Exclusion**. In the dialog, fill in:
 Click **Add Exclusion** to save.
 
 > [!IMPORTANT]
-> Add an exclusion for any production or shared system that happens to sit inside a CIDR range or wildcard you authorized. The exclusion guarantees Maestro skips it.
+> Add an exclusion for any production or shared system that happens to sit inside a CIDR range or wildcard you authorized. The exclusion guarantees Cassiopeia skips it.
 
 ## Step 5 — Test a target before you run
 
-Before launching an assessment, paste an IP, domain, or URL into the **Test Scope Validation** box at the top of the page and click **Test**. Maestro evaluates it against your current scope and shows one of two results:
+Before launching an assessment, paste an IP, domain, or URL into the **Test Scope Validation** box at the top of the page and click **Test**. Cassiopeia evaluates it against your current scope and shows one of two results:
 
 - A green banner: **Target is within scope**.
 - A red banner: **Target is not in scope** (or a more specific reason).
 
-This is the same check Maestro applies automatically when an assessment runs, so it's the fastest way to confirm a target is authorized before you start.
+This is the same check Cassiopeia applies automatically when an assessment runs, so it's the fastest way to confirm a target is authorized before you start.
 
 > [!WARNING]
-> Out-of-scope targets are refused. If you point an assessment at something that isn't in your Networks or Domains — or that appears in Exclusions — Maestro will not test it. You'll see the validation fail rather than results coming back. If a target is genuinely authorized, add it to the correct tab first, then re-run the **Test** check to confirm it passes.
+> Out-of-scope targets are refused. If you point an assessment at something that isn't in your Networks or Domains — or that appears in Exclusions — Cassiopeia will not test it. You'll see the validation fail rather than results coming back. If a target is genuinely authorized, add it to the correct tab first, then re-run the **Test** check to confirm it passes.
 
 ## What to expect
 
 - Changes save immediately. After you add or remove an entry, a toast confirms **Scope configuration saved**.
 - Removing an entry is instant — click the trash icon on its row.
 - Empty tabs show "No networks configured" / "No domains configured" / "No exclusions configured" until you add your first entry.
-- Scope is stored per organization in the Maestro cloud backend, so it follows you across machines signed in to the same account.
+- Scope is stored per organization in the Cassiopeia cloud backend, so it follows you across machines signed in to the same account.
 
 ## Where to look next
 
 - [Configuration overview](./overview.md) — the rest of the Config section.
-- [Credentials](./credentials.md) — supply logins so Maestro can test authenticated targets.
+- [Credentials](./credentials.md) — supply logins so Cassiopeia can test authenticated targets.
 - [Connect your LLM](./connect-your-llm.md) — choose the brain that drives your assessments.
 - [Run a black-box pentest](../getting-started/black-box-pentest.md) — point an in-scope target at an assessment.

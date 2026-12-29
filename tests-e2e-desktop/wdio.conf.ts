@@ -17,7 +17,7 @@ import path from 'node:path';
 
 const TAURI_BINARY =
   process.env.MAESTRO_BINARY_PATH ??
-  path.resolve(__dirname, '../frontend/src-tauri/target/debug/Maestro');
+  path.resolve(__dirname, '../frontend/src-tauri/target/debug/Cassiopeia');
 
 export const config: Options.Testrunner = {
   runner: 'local',

@@ -2,7 +2,7 @@
 name = "maestro-types"
 version = "0.1.0"
 edition = "2021"
-description = "Shared wire types between Maestro desktop (Tauri) and backend-rs"
+description = "Shared wire types between Cassiopeia desktop (Tauri) and backend-rs"
 license = "Apache-2.0"
 
 [dependencies]

@@ -113,7 +113,7 @@ export function UserMenu() {
           className="relative h-8 w-8 rounded-full overflow-hidden border border-border/60 hover:border-border transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background"
         >
           <Image
-            src="/maestro-icon.png"
+            src="/cassiopeia-icon.png"
             alt={displayName}
             width={32}
             height={32}

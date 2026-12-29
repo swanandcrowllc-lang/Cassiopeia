@@ -53,7 +53,7 @@ as a fallback when the profile sets `orchestrator: team` (or for environments
 whose `claude` predates the Workflow tool — needs claude-code ≥ 2.1.152).
 
 **Why chunks, not one run:** Workflows run in the background and cannot drive
-interactive OTP, and Maestro re-auths every ~15 min (JWT TTL). So the lead does
+interactive OTP, and Cassiopeia re-auths every ~15 min (JWT TTL). So the lead does
 the auth, the Workflow does the fan-out, the lead re-auths between chunks. The
 chunk boundaries sit exactly on the existing token-refresh points (post-2b,
 post-3.5). All agents are reused by `agentType`, so behaviour and the

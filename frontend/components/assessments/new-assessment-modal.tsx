@@ -61,7 +61,7 @@ import type { AwsSourcesLibrary } from '@/lib/tauri-api';
 import { useAuthStore } from '@/lib/stores/auth-store';
 
 // Sentinel for the "Assume from" picker meaning backend-brokered creds
-// (the per-org Maestro cloud assumes the role and validates org_id —
+// (the per-org Cassiopeia cloud assumes the role and validates org_id —
 // Option A), rather than a configured source credential.
 const MAESTRO_CLOUD = '__maestro_cloud__';
 
@@ -1126,7 +1126,7 @@ export function NewAssessmentModal({
                                   </SelectTrigger>
                                   <SelectContent>
                                     <SelectItem value={MAESTRO_CLOUD}>
-                                      Maestro cloud — managed
+                                      Cassiopeia cloud — managed
                                       <span className="text-muted-foreground ml-2">
                                         · recommended
                                       </span>
@@ -1147,7 +1147,7 @@ export function NewAssessmentModal({
                                   <CheckCircle2 className="h-3 w-3 text-emerald-500 flex-shrink-0" />
                                   {sourceCredentialId === MAESTRO_CLOUD ? (
                                     <>
-                                      Your Maestro cloud assumes{' '}
+                                      Your Cassiopeia cloud assumes{' '}
                                       <span className="font-mono">
                                         {selectedAccount.role_arn ?? 'the target role'}
                                       </span>{' '}
@@ -1155,7 +1155,7 @@ export function NewAssessmentModal({
                                     </>
                                   ) : (
                                     <>
-                                      Maestro assumes{' '}
+                                      Cassiopeia assumes{' '}
                                       <span className="font-mono">
                                         {selectedAccount.role_arn ?? 'the target role'}
                                       </span>{' '}

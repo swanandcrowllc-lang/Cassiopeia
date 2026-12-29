@@ -129,7 +129,7 @@ export default function ClaudeAuthPage() {
       <div>
         <h1 className="text-3xl font-bold">Claude Authentication</h1>
         <p className="text-muted-foreground">
-          Connect Claude Code so Maestro can run AI-powered security assessments.
+          Connect Claude Code so Cassiopeia can run AI-powered security assessments.
         </p>
       </div>
 

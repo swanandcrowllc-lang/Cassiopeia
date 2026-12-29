@@ -78,7 +78,7 @@ back for re-review rather than staying muted.
 gitleaks dir . --config .gitleaks.toml              # secret scan
 cd mcp-server && npm ci && npm run build && npm test
 cd frontend && npm ci && npx tsc --noEmit && npx vitest run
-cd frontend/src-tauri && cargo test --bin Maestro
+cd frontend/src-tauri && cargo test --bin Cassiopeia
 cd deploy/terraform/maestro-self-host && terraform init -backend=false && terraform validate
 ```
 
@@ -97,6 +97,6 @@ NodeGoat locally.
 
 ## Questions
 
-Open a [Discussion](https://github.com/Shmalex405/maestro/discussions) — worth
+Open a [Discussion](https://github.com/swanandcrowllc-lang/Cassiopeia/discussions) — worth
 doing before a large change, so you don't build something that turns out to be
 headed somewhere else.

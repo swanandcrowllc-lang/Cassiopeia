@@ -254,10 +254,10 @@ export default function DataSyncPage() {
             {isLocal && canReconnect && (
               <div className="space-y-2 border-t pt-3">
                 <p className="text-xs text-muted-foreground">
-                  This install is signed up for the Maestro cloud but is running
+                  This install is signed up for the Cassiopeia cloud but is running
                   locally. Reconnecting restores sign-in and your team&apos;s
                   shared findings; anything assessed locally stays in the local
-                  database. Takes effect when you restart Maestro.
+                  database. Takes effect when you restart Cassiopeia.
                 </p>
 
                 {/* The platform did not answer. Reconnecting is still allowed —
@@ -269,7 +269,7 @@ export default function DataSyncPage() {
                     <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
                     <p className="text-xs text-muted-foreground">
                       <span className="font-medium text-foreground">
-                        Can&apos;t reach the Maestro platform right now.
+                        Can&apos;t reach the Cassiopeia platform right now.
                       </span>{' '}
                       Reconnecting will restore sign-in, but until the platform
                       responds the next launch will stop at the sign-in screen —
@@ -356,7 +356,7 @@ terraform output -raw desktop_self_host_json`}
           <CardContent className="flex gap-3 py-4 text-sm">
             <Check className="h-4 w-4 shrink-0 text-emerald-400" />
             <span className="text-muted-foreground">
-              Saved. Restart Maestro for the change to take effect.
+              Saved. Restart Cassiopeia for the change to take effect.
             </span>
           </CardContent>
         </Card>

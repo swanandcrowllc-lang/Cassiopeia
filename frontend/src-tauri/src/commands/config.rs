@@ -60,7 +60,7 @@ pub struct CloudAccountScope {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub external_id: Option<String>,
     /// Named AWS CLI profile from ~/.aws/credentials. Used when
-    /// auth_method is "profile" — Maestro sets AWS_PROFILE before
+    /// auth_method is "profile" — Cassiopeia sets AWS_PROFILE before
     /// invoking the AWS SDK.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aws_profile: Option<String>,

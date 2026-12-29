@@ -15,8 +15,8 @@ function LoginContent() {
         <div className="flex flex-col items-center gap-4">
           {/* Logo */}
           <Image
-            src="/maestro-icon.png"
-            alt="Maestro"
+            src="/cassiopeia-icon.png"
+            alt="Cassiopeia"
             width={64}
             height={64}
             className="h-16 w-16"
@@ -25,7 +25,7 @@ function LoginContent() {
           {/* Title */}
           <div className="text-center">
             <h1 className="text-xl font-semibold tracking-tight text-foreground">
-              Maestro Security Platform
+              Cassiopeia Security Platform
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Sign in to continue
@@ -55,7 +55,7 @@ function LoginContent() {
 
         {/* Footer */}
         <div className="mt-8 text-center">
-          <p className="text-xs text-muted-foreground">Groovy Security</p>
+          <p className="text-xs text-muted-foreground">Swan and Crow LLC</p>
         </div>
       </div>
     </div>

@@ -79,7 +79,7 @@ export async function cloudRequest<T>(
   if (Date.now() >= session.tokenExpiry - 60_000) {
     throw new CloudSessionError(
       401,
-      "Cloud session expired — desktop needs to refresh (open Maestro and try again)"
+      "Cloud session expired — desktop needs to refresh (open Cassiopeia and try again)"
     );
   }
 
@@ -127,7 +127,7 @@ export async function cloudUploadFile<T>(
   if (Date.now() >= session.tokenExpiry - 60_000) {
     throw new CloudSessionError(
       401,
-      "Cloud session expired — desktop needs to refresh (open Maestro and try again)"
+      "Cloud session expired — desktop needs to refresh (open Cassiopeia and try again)"
     );
   }
 

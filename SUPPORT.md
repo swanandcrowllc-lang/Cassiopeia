@@ -4,11 +4,11 @@ Where to send what, so it reaches the right place.
 
 | I want to… | Go here |
 |---|---|
-| Suggest a feature, or tell us what is working and what is not | [Discussions → Ideas](https://github.com/Shmalex405/maestro/discussions) |
-| Ask how to do something | [Discussions → Q&A](https://github.com/Shmalex405/maestro/discussions) |
-| Report a bug | [Open an issue](https://github.com/Shmalex405/maestro/issues/new/choose) |
-| Report a vulnerability **in Maestro** | Privately to <security@groovysec.com> — see [SECURITY.md](SECURITY.md). Not a public issue. |
-| Ask about commercial licensing, the signed attestation, or paid support | <support@groovysec.com> |
+| Suggest a feature, or tell us what is working and what is not | [Discussions → Ideas](https://github.com/swanandcrowllc-lang/Cassiopeia/discussions) |
+| Ask how to do something | [Discussions → Q&A](https://github.com/swanandcrowllc-lang/Cassiopeia/discussions) |
+| Report a bug | [Open an issue](https://github.com/swanandcrowllc-lang/Cassiopeia/issues/new/choose) |
+| Report a vulnerability **in Cassiopeia** | Privately — see [SECURITY.md](SECURITY.md). Not a public issue. |
+| Ask Groovy Security about the commercial license | <support@groovysec.com> |
 
 Feedback is wanted. This is early in the open release and the roadmap is not
 fixed — telling us that a surface is thin, a report section is useless, or a
@@ -51,10 +51,10 @@ a false negative is worse.
 
 Your OS and app version, the startup step or page involved, what you expected
 versus what happened, and any relevant log. Logs are at
-`~/Library/Logs/Maestro/maestro.log` on macOS and
+`~/Library/Logs/Cassiopeia/cassiopeia.log` on macOS and
 `~/.kali-mcp-pentest/logs/` elsewhere.
 
 **Scrub before posting.** Logs and reports from a real assessment contain target
 hostnames, credentials and findings — by design, since reports are written for an
 audience that already has that access. A public issue is not that audience. Redact,
-or send it privately to <security@groovysec.com> instead.
+or report it privately as described in [SECURITY.md](SECURITY.md) instead.

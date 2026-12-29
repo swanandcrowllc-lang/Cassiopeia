@@ -148,7 +148,7 @@ export const provenanceHandlers: Record<string, Function> = {
         ok: false,
         error:
           "No active cloud session — provenance captured locally but NOT promoted. " +
-          "Sign in to Maestro to surface it in the dashboard Tools view.",
+          "Sign in to Cassiopeia to surface it in the dashboard Tools view.",
       });
     }
 
@@ -194,7 +194,7 @@ export const provenanceHandlers: Record<string, Function> = {
         imported,
         error:
           "No active cloud session — execution overview captured locally but NOT promoted. " +
-          "Sign in to Maestro to surface it in the dashboard.",
+          "Sign in to Cassiopeia to surface it in the dashboard.",
       });
     }
 

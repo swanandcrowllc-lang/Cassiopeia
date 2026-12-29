@@ -39,7 +39,7 @@ function backendBaseUrl(): string {
 async function authHeaders(): Promise<Headers> {
   const idToken = await getValidIdToken();
   if (!idToken) {
-    throw new Error('Not authenticated. Sign in to Maestro Cloud first.');
+    throw new Error('Not authenticated. Sign in to Cassiopeia Cloud first.');
   }
   const h = new Headers();
   h.set('Authorization', `Bearer ${idToken}`);

@@ -123,7 +123,7 @@ export async function executeInKaliDetailed(command: string): Promise<ExecResult
   if (screen.blocked) {
     const message =
       `DESTRUCTIVE_BLOCKED: refused to execute a ${screen.category} command ` +
-      `(${screen.reason}). The Maestro harness is non-destructive by construction — ` +
+      `(${screen.reason}). The Cassiopeia harness is non-destructive by construction — ` +
       `this operation is never run, regardless of which tool requested it. Command withheld.`;
     recordToolExecution({
       command,

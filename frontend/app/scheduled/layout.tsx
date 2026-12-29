@@ -5,7 +5,7 @@
 //
 // Breaks out of the root <main> padding (-m-5) to render a nested second
 // sidebar flush against the content for every /scheduled/* route, wrapped in
-// the section provider (shared data, mutations, dialogs). The main Maestro
+// the section provider (shared data, mutations, dialogs). The main Cassiopeia
 // sidebar (rendered by the root layout) stays visible alongside.
 // =============================================================================
 

@@ -7,7 +7,7 @@
 // SELF-HOSTED ONLY. We never fall back to a public interactsh instance
 // (oast.fun and friends): a callback carries the target's IP, and often headers
 // or exfiltrated data, to a third party. For an org whose whole reason for
-// running Maestro locally is that assessment data stays theirs, silently
+// running Cassiopeia locally is that assessment data stays theirs, silently
 // shipping interactions to a public server would be a breach of that promise.
 // If no self-hosted server is configured the oracle reports `oast_unavailable`
 // and the finding stays an unverified candidate — a coverage gap we state

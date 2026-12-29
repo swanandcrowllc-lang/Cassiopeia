@@ -678,7 +678,7 @@ async fn resolve_source_credentials_for_assume_role(
 ///   2. The container's default credential chain — env vars set by the
 ///      Tauri runtime, mounted `~/.aws/credentials`, instance metadata.
 ///      This is the fallback for users who configured AWS outside of
-///      Maestro and have working creds in the container.
+///      Cassiopeia and have working creds in the container.
 ///
 /// If both miss, AssumeRole fails with "Unable to locate credentials"
 /// and the frontend renders the setup wizard.
@@ -909,7 +909,7 @@ async fn probe_azure_managed_identity(
     }
     Ok(ValidationResult::err(
         "Managed Identity cannot be validated from outside Azure. Credentials will be \
-         tested when an assessment runs inside the Azure environment Maestro is deployed to."
+         tested when an assessment runs inside the Azure environment Cassiopeia is deployed to."
             .to_string(),
     ))
 }
@@ -1030,7 +1030,7 @@ async fn probe_k8s_in_cluster(
 ) -> Result<ValidationResult> {
     let _ = account;
     Ok(ValidationResult::err(
-        "In-cluster credentials can't be probed from the desktop — Maestro must run as a \
+        "In-cluster credentials can't be probed from the desktop — Cassiopeia must run as a \
          pod in the target cluster for that auth method to work."
             .to_string(),
     ))
@@ -1306,7 +1306,7 @@ fn read_cognito_id_token() -> Result<String> {
         .join("cloud-session.json");
     let data = std::fs::read_to_string(&path).map_err(|_| {
         AppError::Other(
-            "Not signed in to Maestro cloud (no cloud-session.json). Sign in, then retry."
+            "Not signed in to Cassiopeia cloud (no cloud-session.json). Sign in, then retry."
                 .to_string(),
         )
     })?;
@@ -1318,13 +1318,13 @@ fn read_cognito_id_token() -> Result<String> {
         .map(|s| s.to_string())
         .ok_or_else(|| {
             AppError::Other(
-                "REAUTH_REQUIRED: No Maestro login token found — sign in to Maestro first."
+                "REAUTH_REQUIRED: No Cassiopeia login token found — sign in to Cassiopeia first."
                     .to_string(),
             )
         })
 }
 
-/// Mint an assessment session by federating the Maestro Cognito login
+/// Mint an assessment session by federating the Cassiopeia Cognito login
 /// (sts:AssumeRoleWithWebIdentity). No laptop AWS credential involved —
 /// the customer's role trust gates on the token's aud + org_id. The
 /// session name carries the operator + account for CloudTrail.
@@ -1362,7 +1362,7 @@ async fn assume_role_via_federation(
     })
 }
 
-/// Mint an assessment session by asking the Maestro backend to broker it
+/// Mint an assessment session by asking the Cassiopeia backend to broker it
 /// (`POST /cloud/assume`). The backend (running in the customer's account)
 /// validates the caller's org_id and assumes the assessment role with its
 /// own task role — so no laptop AWS credential is involved AND tenant
@@ -1381,7 +1381,7 @@ async fn assume_role_via_backend(account: &CloudAccountScope) -> Result<AssumedS
         .join(".kali-mcp-pentest")
         .join("cloud-session.json");
     let data = std::fs::read_to_string(&path).map_err(|_| {
-        AppError::Other("Not signed in to Maestro cloud. Sign in, then retry.".to_string())
+        AppError::Other("Not signed in to Cassiopeia cloud. Sign in, then retry.".to_string())
     })?;
     let v: serde_json::Value = serde_json::from_str(&data)
         .map_err(|e| AppError::Other(format!("cloud-session.json is invalid: {e}")))?;
@@ -1389,13 +1389,13 @@ async fn assume_role_via_backend(account: &CloudAccountScope) -> Result<AssumedS
         .get("backendUrl")
         .and_then(|x| x.as_str())
         .filter(|s| !s.is_empty())
-        .ok_or_else(|| AppError::Other("No Maestro backend URL in the cloud session.".into()))?;
+        .ok_or_else(|| AppError::Other("No Cassiopeia backend URL in the cloud session.".into()))?;
     let id_token = v
         .get("idToken")
         .and_then(|x| x.as_str())
         .filter(|s| !s.is_empty())
         .ok_or_else(|| {
-            AppError::Other("REAUTH_REQUIRED: No Maestro login token — sign in first.".into())
+            AppError::Other("REAUTH_REQUIRED: No Cassiopeia login token — sign in first.".into())
         })?;
 
     let url = format!("{}/api/v1/cloud/assume", backend_url.trim_end_matches('/'));
@@ -1406,7 +1406,7 @@ async fn assume_role_via_backend(account: &CloudAccountScope) -> Result<AssumedS
         .json(&serde_json::json!({ "role_arn": role_arn }))
         .send()
         .await
-        .map_err(|e| AppError::Other(format!("Maestro backend /cloud/assume request failed: {e}")))?;
+        .map_err(|e| AppError::Other(format!("Cassiopeia backend /cloud/assume request failed: {e}")))?;
     let status = resp.status();
     let text = resp.text().await.unwrap_or_default();
 
@@ -1418,11 +1418,11 @@ async fn assume_role_via_backend(account: &CloudAccountScope) -> Result<AssumedS
             .unwrap_or_else(|| text.chars().take(300).collect());
         if status.as_u16() == 401 || status.as_u16() == 403 {
             return Err(AppError::Other(format!(
-                "REAUTH_REQUIRED: Maestro cloud rejected the session ({detail})."
+                "REAUTH_REQUIRED: Cassiopeia cloud rejected the session ({detail})."
             )));
         }
         return Err(AppError::Other(format!(
-            "Maestro backend broker failed ({status}): {detail}"
+            "Cassiopeia backend broker failed ({status}): {detail}"
         )));
     }
 

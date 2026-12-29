@@ -151,7 +151,7 @@ resource "aws_iam_role_policy" "ecs_execution_secrets" {
 
 # Cross-account ECR pull. Required when the container image lives in a
 # different AWS account than the one running this ECS task (the standard
-# Maestro customer deployment — image is in Groovy's ECR).
+# Cassiopeia customer deployment — image is in Groovy's ECR).
 #
 # Both ends must agree: Groovy's ECR repo policy must also list this
 # account's ID. See deploy/terraform/platform-ecr/.

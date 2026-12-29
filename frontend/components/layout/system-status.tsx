@@ -97,7 +97,7 @@ export function SystemStatus() {
     },
   });
 
-  // Pull-latest-image mutation. Used when the user updates Maestro and
+  // Pull-latest-image mutation. Used when the user updates Cassiopeia and
   // needs the new container image to land — Docker doesn't auto-refresh
   // a `:latest` tag just because the remote one moved.
   //
@@ -159,7 +159,7 @@ export function SystemStatus() {
     onError: (error: any) => {
       const msg = error?.message || String(error);
       const friendly = /401|403|unauthorized|forbidden/i.test(msg)
-        ? 'Pull failed (auth). Sign in to Maestro Cloud first — the backend brokers GHCR credentials after Cognito login.'
+        ? 'Pull failed (auth). Sign in to Cassiopeia Cloud first — the backend brokers GHCR credentials after Cognito login.'
         : msg;
       toast.error(`Pull failed: ${friendly}`, { id: 'pull-kali', duration: 10000 });
     },
@@ -387,13 +387,13 @@ export function SystemStatus() {
                 <div className="flex items-center gap-1 shrink-0">
                   {/* Pull-latest only on the Kali row (action present + Container icon).
                       The pull triggers a `docker pull ghcr.io/...:latest` so the next
-                      container start picks up updates after a Maestro release. */}
+                      container start picks up updates after a Cassiopeia release. */}
                   {service.name === 'Kali Container' && !isWebMode() && (
                     <Button
                       variant="ghost"
                       size="sm"
                       className="h-7 px-2"
-                      title="Pull the latest Kali container image from GHCR. Run this after updating Maestro to ensure the container has the newest tooling baked in."
+                      title="Pull the latest Kali container image from GHCR. Run this after updating Cassiopeia to ensure the container has the newest tooling baked in."
                       onClick={() => pullKali.mutate()}
                       disabled={isKaliActionPending || infraActionPending}
                     >

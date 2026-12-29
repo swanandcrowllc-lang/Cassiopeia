@@ -12,7 +12,7 @@ A short tour of how the pieces fit together, so you know what's local, what's cl
 ```
   Your Mac                                  Your org's cloud
   ┌──────────────────────────┐              ┌──────────────────────┐
-  │ Maestro desktop app      │              │  FastAPI/axum backend│
+  │ Cassiopeia desktop app      │              │  FastAPI/axum backend│
   │  ├── Next.js UI          │   HTTPS      │  └── Postgres        │
   │  └── Tauri Rust shell    │ ───────────▶ │     (assessments,    │
   │                          │   JWT auth   │      findings,       │

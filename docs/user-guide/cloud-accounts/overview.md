@@ -1,11 +1,11 @@
 # Overview
 
-How to connect an AWS, Azure, GCP, or Kubernetes target to Maestro so the cloud assessment phase has something to test.
+How to connect an AWS, Azure, GCP, or Kubernetes target to Cassiopeia so the cloud assessment phase has something to test.
 
 > [!NOTE] At a glance
 > - **What it unlocks:** the **Cloud** capability on a new assessment — resource enumeration, IAM/policy analysis, and non-destructive exploitation paths.
 > - **Two ways to authenticate:** *managed* (the backend brokers credentials — nothing on your laptop) or *self-managed* (your own keys/profile/SSO). **Most teams want managed.**
-> - **Always read-only:** Maestro never writes, deletes, or reads secret *material* — only secret *metadata*.
+> - **Always read-only:** Cassiopeia never writes, deletes, or reads secret *material* — only secret *metadata*.
 
 ## Pick your provider
 
@@ -18,7 +18,7 @@ Once you've read the decision and method matrix below, jump to your provider's r
 
 ## What connecting an account gives you
 
-With a cloud account configured, Maestro can:
+With a cloud account configured, Cassiopeia can:
 
 - **Enumerate** cloud resources — buckets, lambdas, IAM principals, secrets, K8s workloads.
 - **Analyze** IAM and resource policies for public access, over-privilege, and cross-account drift.
@@ -26,35 +26,35 @@ With a cloud account configured, Maestro can:
 - **Chain** cloud findings with web/API findings from the same assessment (*"this endpoint reaches this Lambda reaches this S3 bucket"*).
 
 > [!IMPORTANT] The connection is strictly read-only — enforced in two layers
-> Maestro never writes, deletes, creates, or reads secret material — only secret *metadata* (who can access what). This is enforced twice over:
+> Cassiopeia never writes, deletes, creates, or reads secret material — only secret *metadata* (who can access what). This is enforced twice over:
 > 1. **The role** (`MaestroSecurityAudit`) grants only read permissions — no `PutObject`, `InvokeFunction`, `GetSecretValue`, or `AssumeRole`-out. Any authenticated mutating call fails closed with `AccessDenied`.
 > 2. **The tools** default to non-mutating. The few *active* probes — invoking a Lambda function URL, the S3 public-write test, reading secret *values* — are **opt-in** (off by default). This second layer matters because some probes hit a resource's own *public* endpoint (a Lambda function URL, a world-writable bucket) rather than an IAM-gated API, so no role policy can stop them — the read-only tool default is the only control, which is why it ships off.
 
-## Step 1 — Choose how Maestro gets credentials
+## Step 1 — Choose how Cassiopeia gets credentials
 
 There are two models. Read this before you fill in the form — it decides which fields you'll see.
 
-### Option A — Maestro cloud, managed *(recommended, the default)*
+### Option A — Cassiopeia cloud, managed *(recommended, the default)*
 
-If your team runs the standard Maestro deployment (a per-org backend in your own AWS account), cloud assessments authenticate **through that backend**. You put **no AWS keys, profiles, or SSO sessions on the operator's laptop at all.**
+If your team runs the standard Cassiopeia deployment (a per-org backend in your own AWS account), cloud assessments authenticate **through that backend**. You put **no AWS keys, profiles, or SSO sessions on the operator's laptop at all.**
 
 When you launch a cloud assessment, the desktop asks your backend for short-lived credentials. The backend already knows your org (it validated your login), so it assumes the read-only assessment role using its **own task role** and hands the temporary session to the assessment.
 
 | Benefit | Why it matters |
 | --- | --- |
-| **No AWS creds on the laptop** | The machine only ever holds your Maestro login token. |
+| **No AWS creds on the laptop** | The machine only ever holds your Cassiopeia login token. |
 | **Tenant-isolated in the backend** | The backend brokers only for *your* org (enforced server-side, since AWS IAM can't gate role assumption on an org claim). |
 | **Real per-user audit** | Every assumption shows up in CloudTrail as `maestro-<your-email>-<org>-…`. |
 
 > [!TIP] To use managed mode, do nothing special
-> Just leave the assessment's **Assume from** picker on **"Maestro cloud — managed"** (the default) and launch.
+> Just leave the assessment's **Assume from** picker on **"Cassiopeia cloud — managed"** (the default) and launch.
 
 > [!NOTE] One-time infrastructure setup
-> Whoever runs your Maestro infrastructure makes the assessment role trust your backend: in the `customer-cloud-assessment` Terraform stack, set `trust_mode = "backend"` and point `backend_role_arn` at your deployment's backend task role. (The `customer-deploy` stack outputs it as `task_role_arn`; set `assessment_role_arn` there to grant the backend `sts:AssumeRole`.) The [Managed Setup walkthrough](./managed-setup.md) covers this step by step — for both a single account and the **cross-account** case where Maestro runs in one account and assesses a sibling account in the same org.
+> Whoever runs your Cassiopeia infrastructure makes the assessment role trust your backend: in the `customer-cloud-assessment` Terraform stack, set `trust_mode = "backend"` and point `backend_role_arn` at your deployment's backend task role. (The `customer-deploy` stack outputs it as `task_role_arn`; set `assessment_role_arn` there to grant the backend `sts:AssumeRole`.) The [Managed Setup walkthrough](./managed-setup.md) covers this step by step — for both a single account and the **cross-account** case where Cassiopeia runs in one account and assesses a sibling account in the same org.
 
 ### Option B — Self-managed credentials *(alternative)*
 
-If you're not on the managed deployment — or you want an operator to use their own identity — configure a **source credential** directly: AWS SSO, access keys, or a CLI profile (or the Azure / GCP / K8s equivalents). These live in your OS keychain, and Maestro assumes the target role *from* them. The per-provider recipes are the cookbook for those methods.
+If you're not on the managed deployment — or you want an operator to use their own identity — configure a **source credential** directly: AWS SSO, access keys, or a CLI profile (or the Azure / GCP / K8s equivalents). These live in your OS keychain, and Cassiopeia assumes the target role *from* them. The per-provider recipes are the cookbook for those methods.
 
 ## Step 2 — Add the account
 
@@ -72,21 +72,21 @@ Find the row that matches how you already grant read access elsewhere, then jump
 
 | Provider | Method | Use when | Fields you fill in |
 | --- | --- | --- | --- |
-| [AWS](./aws.md) | **Maestro cloud — managed** *(recommended, default)* | Standard Maestro deployment (per-org backend). No laptop creds. | Nothing — the backend brokers it. One-time `trust_mode=backend` setup on the role. |
+| [AWS](./aws.md) | **Cassiopeia cloud — managed** *(recommended, default)* | Standard Cassiopeia deployment (per-org backend). No laptop creds. | Nothing — the backend brokers it. One-time `trust_mode=backend` setup on the role. |
 | [AWS](./aws.md) | Assume Role *(self-managed)* | No per-org backend; an operator assumes the role from their own identity. | Role ARN + External ID. Role must be `trust_mode=assume_role`, and you must switch **Assume from** off "managed". |
 | [AWS](./aws.md) | CLI Profile *(self-managed)* | You already have `aws sso login` or `~/.aws/credentials`. | Profile name. |
 | [AWS](./aws.md) | Access Keys *(self-managed)* | Long-lived IAM user credentials only. | Access Key ID + Secret Access Key. |
 | [Azure](./azure.md) | Azure CLI | Active `az login` session. | Subscription ID. |
 | [Azure](./azure.md) | Service Principal | You can register an Azure AD application. | Tenant ID + Client ID + Client Secret. |
-| [Azure](./azure.md) | Managed Identity | Maestro runs inside Azure. | Subscription ID. |
+| [Azure](./azure.md) | Managed Identity | Cassiopeia runs inside Azure. | Subscription ID. |
 | [GCP](./gcp.md) | ADC | Recent `gcloud auth application-default login`. | Project ID. |
 | [GCP](./gcp.md) | Service Account Key | You have or can create a JSON key. | Paste full JSON. |
 | [Kubernetes](./kubernetes.md) | Kubeconfig | Standard case. | Kubeconfig path (defaults to `~/.kube/config`). |
-| [Kubernetes](./kubernetes.md) | In-cluster | Maestro runs as a pod in the target cluster. | None. |
+| [Kubernetes](./kubernetes.md) | In-cluster | Cassiopeia runs as a pod in the target cluster. | None. |
 
 > [!WARNING] The role's trust mode must match the assessment's "Assume from" picker
 > This is the #1 cause of `AccessDenied` at launch. The two must agree:
-> - **Managed** ("Assume from" → *Maestro cloud — managed*, the default) needs a role built with `trust_mode = "backend"` — it trusts your deployment's backend task role. This is the default of the `customer-cloud-assessment` stack.
+> - **Managed** ("Assume from" → *Cassiopeia cloud — managed*, the default) needs a role built with `trust_mode = "backend"` — it trusts your deployment's backend task role. This is the default of the `customer-cloud-assessment` stack.
 > - **Self-managed** (Assume Role / CLI Profile / Access Keys) needs `trust_mode = "assume_role"` — it trusts an operator principal + external ID, and you must switch **Assume from** off "managed" to your source credential.
 >
 > A role built for one mode cannot be assumed in the other. If you set up an Assume-Role (external-ID) role but leave the picker on "managed", the backend broker can't assume it and the run fails to authenticate.
@@ -120,7 +120,7 @@ terraform {
 ## Step 5 — Verify the credential before saving
 
 > [!TIP] Click "Verify connection" first (v0.1.84+)
-> Once the credential fields are filled, hit **Verify connection**. Maestro runs a single non-mutating call inside the Kali container to confirm the credential actually works — far better than discovering a typo mid-assessment.
+> Once the credential fields are filled, hit **Verify connection**. Cassiopeia runs a single non-mutating call inside the Kali container to confirm the credential actually works — far better than discovering a typo mid-assessment.
 
 The probe call depends on the provider + method:
 
@@ -141,7 +141,7 @@ On success, the form shows the resolved identity (STS ARN for AWS, subscription 
 > Editing any credential field after a green "ok" resets the state to idle and disables save again — so a stale success can't slip a different credential through.
 
 > [!WARNING] Two methods can't be probed from the desktop
-> **Azure × Managed Identity** and **K8s × In-cluster** both require Maestro to run *inside* the target environment. They return "credential will be tested at assessment runtime" and save without a probe — validate them out-of-band before your first run.
+> **Azure × Managed Identity** and **K8s × In-cluster** both require Cassiopeia to run *inside* the target environment. They return "credential will be tested at assessment runtime" and save without a probe — validate them out-of-band before your first run.
 
 ## Step 6 — Use it in an assessment
 

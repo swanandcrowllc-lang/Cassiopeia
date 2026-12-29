@@ -2,7 +2,7 @@
 name = "maestro-backend"
 version = "0.1.0"
 edition = "2021"
-description = "Maestro backend (Rust port of backend/app)"
+description = "Cassiopeia backend (Rust port of backend/app)"
 license = "Apache-2.0"
 
 [[bin]]

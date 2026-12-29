@@ -14,7 +14,7 @@
 //   4. Invalidate React Query so every cached read re-fetches against
 //      the new active backend
 //
-// For Cognito accounts that share the same User Pool (the Maestro
+// For Cognito accounts that share the same User Pool (the Cassiopeia
 // pattern — all customers validate against Groovy's central pool), the
 // auth-store's existing tokens stay valid and the user doesn't need to
 // re-login. For accounts on a *different* pool, cloudRequest will get a

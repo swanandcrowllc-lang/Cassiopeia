@@ -1,9 +1,9 @@
 # maestro-self-host
 
-The open-core deployment path. Runs Maestro entirely in your AWS account, under
+The open-core deployment path. Runs Cassiopeia entirely in your AWS account, under
 your domain, with **no runtime dependency on Groovy Security**.
 
-Use this module if you are running Maestro from the Apache-2.0 open core. If you
+Use this module if you are running Cassiopeia from the Apache-2.0 open core. If you
 hold a Maestro subscription, use [`../customer-deploy`](../customer-deploy)
 instead — it is less work, because Groovy operates identity and DNS for you.
 

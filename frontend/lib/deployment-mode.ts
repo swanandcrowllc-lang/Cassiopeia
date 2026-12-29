@@ -1,6 +1,6 @@
 // Where this install's data lives.
 //
-// Maestro runs in one of two shapes:
+// Cassiopeia runs in one of two shapes:
 //
 //   LOCAL — everything on this machine. Findings, assessments, reports and
 //           projects live in the local SQLite DB (~/.pentest/data/pentest.db),

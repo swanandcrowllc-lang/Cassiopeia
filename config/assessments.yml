@@ -43,4 +43,4 @@ profiles:
     repo_path: "~/projects/example-otp-app"
     container_repo_path: "/mnt/host-home/projects/example-otp-app"
     report_prefix: "example-otp-app"
-    notes: "OTP email auth — Maestro will prompt for the code interactively"
+    notes: "OTP email auth — Cassiopeia will prompt for the code interactively"

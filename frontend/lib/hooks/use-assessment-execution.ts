@@ -80,7 +80,7 @@ function deriveVerdict(
   // completed run with no recorded tests is NOT a clean result — it used to
   // be reported as 'complete' ("All recorded tests passed…"), which in a
   // security tool reads as a passing assessment when nothing was verified
-  // (e.g. an agent that ran without Maestro's tools). Report it as unknown.
+  // (e.g. an agent that ran without Cassiopeia's tools). Report it as unknown.
   if (tests.length === 0) {
     if (anyBlocked || anyAbsent) return 'blocked';
     return 'unknown';

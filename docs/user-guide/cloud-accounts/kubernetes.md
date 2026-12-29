@@ -3,7 +3,7 @@
 Recipes for connecting a Kubernetes cluster — via a kubeconfig file or in-cluster service account.
 
 > [!NOTE] At a glance
-> - **Two methods:** Kubeconfig *(standard)* and In-cluster *(Maestro runs as a pod)*.
+> - **Two methods:** Kubeconfig *(standard)* and In-cluster *(Cassiopeia runs as a pod)*.
 > - **Shared RBAC:** both bind a read-only `ClusterRole` (`get`, `list`, `watch`) to a `maestro-audit` service account.
 > - **In-cluster can't be probed from the desktop** — it validates at assessment runtime.
 
@@ -12,7 +12,7 @@ Recipes for connecting a Kubernetes cluster — via a kubeconfig file or in-clus
 
 ### Kubernetes — Kubeconfig
 
-Standard case: a kubeconfig file points Maestro at the cluster's API server, authenticating as a service account that has read-only RBAC.
+Standard case: a kubeconfig file points Cassiopeia at the cluster's API server, authenticating as a service account that has read-only RBAC.
 
 ::: tabs
 ::: tab Terraform
@@ -107,7 +107,7 @@ Then build a kubeconfig pointing at the cluster, using the token from `kubernete
    ```bash
    kubectl apply -f maestro-rbac.yaml
    ```
-3. Extract the token + cluster cert and build a kubeconfig for Maestro:
+3. Extract the token + cluster cert and build a kubeconfig for Cassiopeia:
    ```bash
    TOKEN=$(kubectl -n kube-system get secret maestro-audit-token -o jsonpath='{.data.token}' | base64 -d)
    CA=$(kubectl -n kube-system get secret maestro-audit-token -o jsonpath='{.data.ca\.crt}')
@@ -140,11 +140,11 @@ Then build a kubeconfig pointing at the cluster, using the token from `kubernete
 
 ### Kubernetes — In-cluster
 
-Use when Maestro itself runs as a pod in the cluster. The pod's mounted service account becomes the credential.
+Use when Cassiopeia itself runs as a pod in the cluster. The pod's mounted service account becomes the credential.
 
 ::: tabs
 ::: tab Terraform
-Same `kubernetes_service_account` + `kubernetes_cluster_role` + `kubernetes_cluster_role_binding` as the Kubeconfig recipe — but you skip generating a kubeconfig file. Instead, assign the service account to Maestro's deployment:
+Same `kubernetes_service_account` + `kubernetes_cluster_role` + `kubernetes_cluster_role_binding` as the Kubeconfig recipe — but you skip generating a kubeconfig file. Instead, assign the service account to Cassiopeia's deployment:
 
 ```hcl
 resource "kubernetes_deployment" "maestro" {
@@ -153,7 +153,7 @@ resource "kubernetes_deployment" "maestro" {
     template {
       spec {
         service_account_name = kubernetes_service_account.maestro.metadata[0].name
-        # Maestro picks up /var/run/secrets/kubernetes.io/serviceaccount/token automatically.
+        # Cassiopeia picks up /var/run/secrets/kubernetes.io/serviceaccount/token automatically.
         container {
           name  = "maestro"
           image = "..."
@@ -165,7 +165,7 @@ resource "kubernetes_deployment" "maestro" {
 ```
 ::: tab Manual
 1. Apply the same `maestro-rbac.yaml` from the Kubeconfig recipe (the ServiceAccount + ClusterRole + ClusterRoleBinding parts).
-2. In Maestro's pod spec, set:
+2. In Cassiopeia's pod spec, set:
    ```yaml
    spec:
      serviceAccountName: maestro-audit
@@ -176,4 +176,4 @@ resource "kubernetes_deployment" "maestro" {
 ## Troubleshooting
 
 > [!WARNING] Kubeconfig path resolves to nothing inside the container
-> Maestro mounts `~/.kube/` from your host into the Kali container by default. If you put the kubeconfig somewhere else, give the **host** path; Maestro translates host paths to in-container paths automatically.
+> Cassiopeia mounts `~/.kube/` from your host into the Kali container by default. If you put the kubeconfig somewhere else, give the **host** path; Cassiopeia translates host paths to in-container paths automatically.

@@ -1,13 +1,10 @@
-<p align="center">
-  <a href="https://groovysec.com">
-    <img src=".github/assets/groovy-security.png" alt="Groovy Security" height="90">
-  </a>
-</p>
+# Cassiopeia
 
-# Maestro
+**An autonomous penetration testing platform.**
 
-**An autonomous penetration testing platform**, built and maintained by
-[Groovy Security](https://groovysec.com). Free to use, source public and auditable.
+> Cassiopeia is a modified version of [Maestro](https://github.com/Shmalex405/maestro)
+> by Groovy Security, maintained separately by Swan and Crow LLC. It is not
+> produced or endorsed by Groovy Security. See [NOTICE](NOTICE).
 
 An LLM orchestrates a team of
 specialized security agents against systems you are authorized to test, driving
@@ -15,7 +12,7 @@ specialized security agents against systems you are authorized to test, driving
 every exploitable finding has been re-proven under a deterministic oracle.
 
 The hard part of automated security testing isn't running scanners. It's not
-lying about the results. Maestro's structural answer is that **the LLM supplies
+lying about the results. Cassiopeia's structural answer is that **the LLM supplies
 the experiment and never the verdict** — enforced in code, not in a prompt.
 
 > **Open core.** Most of this repository is Apache-2.0. A small, enumerated set
@@ -45,7 +42,7 @@ the experiment and never the verdict** — enforced in code, not in a prompt.
 
 ## Two ways to run it
 
-Maestro runs in one of two modes. The assessment engine is **identical** in both
+Cassiopeia runs in one of two modes. The assessment engine is **identical** in both
 — the same 227 tools, the same agents, the same oracles, the same reports. Only
 where the data lives differs.
 
@@ -100,51 +97,23 @@ Switch any time in **Configuration → Data & Sync**.
 
 ## Install
 
-Maestro is **free to use**. There are two ways in, and the first is why this
-repository is public: you can read exactly what you are about to run.
+Build Cassiopeia from this repository: see [Quick start](#quick-start). There are
+no signed installers, and automatic updates are switched off.
 
-### 1. Vet the source, then install the signed app
+This tool executes real attacks with real payloads from your machine, so read the
+code before you run it: the tool handlers in `mcp-server/`, the container
+definition in `docker/` and the scope guard in `mcp-server/src/scope/`.
 
-This tool executes real attacks with real payloads from your machine. You should
-not take that on trust from a binary. Read the code first — the tool handlers in
-`mcp-server/`, the container definition in `docker/`, the scope guard in
-`mcp-server/src/scope/`, the agent instructions in `.claude/agents/` — then
-install the signed build.
+You also need **Docker** running, plus the toolkit image, which
+`./scripts/build-self-host-toolkit.sh` builds locally (roughly 15 GB).
 
-**v1.13.0**
-
-| Platform | Download |
-|---|---|
-| macOS (Apple Silicon) | [Maestro_1.13.0_aarch64.dmg](https://updates.maestro.groovysec.com/maestro/free/macos-aarch64/Maestro_1.13.0_aarch64.dmg) |
-| Windows | [Maestro_1.13.0_x64_en-US.msi](https://updates.maestro.groovysec.com/maestro/free/windows-x64/Maestro_1.13.0_x64_en-US.msi) · [setup.exe](https://updates.maestro.groovysec.com/maestro/free/windows-x64/Maestro_1.13.0_x64-setup.exe) |
-| Linux | [.deb](https://updates.maestro.groovysec.com/maestro/free/linux-x64/Maestro_1.13.0_amd64.deb) · [.AppImage](https://updates.maestro.groovysec.com/maestro/free/linux-x64/Maestro_1.13.0_amd64.AppImage) |
-
-These are the **free** builds: they default to local mode, so there is no
-account, no licence key and no sign-in. (The `latest` channel on the same CDN is
-the commercial build, which expects an org login — don't use those links.)
-
-macOS is Apple Silicon only — the Intel build was dropped. Builds are code-signed
-(Apple Developer ID on macOS, Azure Trusted Signing on Windows) and ship a signed
-updater manifest, so the app verifies its own updates. The current manifest is
-always at [update.json](https://updates.maestro.groovysec.com/maestro/free/update.json),
-which is also the authoritative list of released artifacts.
-
-You also need **Docker** running, plus the toolkit image:
-
-```bash
-docker pull ghcr.io/shmalex405/docker-kali:v1.13.0
-```
-
-Roughly 15 GB, a few minutes. The app checks for it during startup and tells you
-if it is missing.
-
-The tag must match the app version. Each release pins its toolkit image at build
-time and looks it up **by tag**, so pulling `:latest` gives you a byte-identical
-image under the wrong name and the app still reports it missing.
+Some internal names still say `maestro`, including the `MAESTRO_*` environment
+variables, the `maestro-toolkit` image and the `maestro://` sign-in link. They are
+kept so existing images, saved credentials and deployments keep working.
 
 ### LLM credentials — bring your own
 
-Maestro does not ship an LLM. You connect your own account, and there are two ways
+Cassiopeia does not ship an LLM. You connect your own account, and there are two ways
 to do it. Both are configured in-app under **Config → Claude** (or **Codex**).
 
 | | Sign in with your account | API key |
@@ -154,7 +123,7 @@ to do it. Both are configured in-app under **Config → Claude** (or **Codex**).
 | Cost of a run | Covered by the subscription you already pay for | **Metered per token, and assessments are token-heavy** |
 | Best for | Most people | CI, automation, or if you have no subscription |
 
-**On cost, plainly:** if you sign in with a subscription, running Maestro costs you
+**On cost, plainly:** if you sign in with a subscription, running Cassiopeia costs you
 nothing beyond that subscription. If you use an API key, you pay per token — and a
 full multi-surface assessment can run to hundreds of dollars of usage. Neither
 path sends anything to Groovy Security; the credentials live on your machine and
@@ -168,7 +137,7 @@ model driving the tool calls differs.
 
 **Do this before you start, or exploitation will stall partway through.**
 
-Anthropic applies safeguards to cyber-offensive use of Claude. Maestro's job is
+Anthropic applies safeguards to cyber-offensive use of Claude. Cassiopeia's job is
 sustained, real exploitation, which is exactly the shape those safeguards look
 for — so on an unenrolled account the exploitation agents (`web-security`,
 `api-graphql`, `cloud-exploit`, `identity-exploit`, `post-exploit-operator`) may
@@ -189,12 +158,6 @@ compliance mapping and reporting are generally unaffected, so you can run those
 immediately and add exploitation once enrolled. The Codex brain is subject to
 OpenAI's own policies instead.
 
-### 2. Build it yourself
-
-If you would rather not run anyone else's binary, build from this repository —
-see [Quick start](#quick-start). You compile the toolkit image from
-`docker/Dockerfile.kali` yourself, so nothing is taken on trust.
-
 ### Then
 
 Point it at something you are authorized to test (`config/scope.yml`) and run an
@@ -203,8 +166,7 @@ assessment. No account, no licence key, no backend needed — see
 
 ## Quick start
 
-Building from source. To install the packaged app instead, see
-[Install](#install). To drive Maestro straight from a **Claude Code** session
+Building from source. To drive Cassiopeia straight from a **Claude Code** session
 without the desktop app, see
 [QUICKSTART-CLAUDE-CODE.md](QUICKSTART-CLAUDE-CODE.md) (`git clone` →
 `./scripts/claude-code-quickstart.sh` → `claude`).
@@ -436,7 +398,7 @@ SharePoint (report storage), email (report distribution).
 cd mcp-server && npm ci && npm run build && npm test
 
 # Rust — Tauri backend
-cd frontend/src-tauri && cargo test --bin Maestro
+cd frontend/src-tauri && cargo test --bin Cassiopeia
 
 # Frontend
 cd frontend && npm ci && npx tsc --noEmit && npx vitest run
@@ -463,7 +425,7 @@ muted forever.
 
 ## Authorized use only
 
-**Maestro performs real exploitation.** It sends live payloads, forges tokens,
+**Cassiopeia performs real exploitation.** It sends live payloads, forges tokens,
 escalates privileges, and reads data in order to prove impact. That is the point
 of it, and it is why authorization is not optional.
 
@@ -487,7 +449,7 @@ Built-in guardrails — none of which substitute for authorization:
 
 ## Licensing
 
-Maestro is **open core**. The substrate is Apache-2.0; the assessment craft is
+Cassiopeia is **open core**. The substrate is Apache-2.0; the assessment craft is
 commercial.
 
 ### Apache-2.0 — the open core
@@ -617,11 +579,11 @@ This is actively developed and feedback genuinely shapes it.
 
 | I want to… | Go here |
 |---|---|
-| **Suggest a feature or share feedback** | [Discussions → Ideas](https://github.com/Shmalex405/maestro/discussions) |
-| **Ask a question** | [Discussions → Q&A](https://github.com/Shmalex405/maestro/discussions) |
-| **Report a bug** | [Open an issue](https://github.com/Shmalex405/maestro/issues/new/choose) |
-| **Report a vulnerability in Maestro itself** | **Privately** to <security@groovysec.com> — see [SECURITY.md](SECURITY.md). Never a public issue. |
-| **Ask about commercial licensing or support** | <support@groovysec.com> |
+| **Suggest a feature or share feedback** | [Discussions → Ideas](https://github.com/swanandcrowllc-lang/Cassiopeia/discussions) |
+| **Ask a question** | [Discussions → Q&A](https://github.com/swanandcrowllc-lang/Cassiopeia/discussions) |
+| **Report a bug** | [Open an issue](https://github.com/swanandcrowllc-lang/Cassiopeia/issues/new/choose) |
+| **Report a vulnerability in Cassiopeia itself** | **Privately** — see [SECURITY.md](SECURITY.md). Never a public issue. |
+| **Ask Groovy Security about the commercial license** | <support@groovysec.com> |
 
 Release history and what changed when: [CHANGELOG.md](CHANGELOG.md).
 
@@ -629,34 +591,9 @@ Full detail in [SUPPORT.md](SUPPORT.md). If you are thinking about contributing
 code, read [CONTRIBUTING.md](CONTRIBUTING.md) first — some paths in this
 repository are commercially licensed and cannot accept contributions.
 
-## Commercial licensing and support
+## License notices
 
-Self-hosted deployments are not covered by Groovy Security support. Open an issue
-for bugs in the open core.
-
-For the managed product — including the human-signed pentest attestation, Cyber
-Verification Program enrollment, and a hosted OAST listener —
-<support@groovysec.com>.
-
----
-
-<p align="center">
-  <a href="https://groovysec.com">
-    <img src=".github/assets/groovy-security.png" alt="Groovy Security" height="64">
-  </a>
-</p>
-
-<p align="center">
-  Built by <a href="https://groovysec.com"><strong>Groovy Security</strong></a> —
-  <a href="https://groovysec.com/maestro">Maestro</a> ·
-  <a href="https://groovysec.com/maestro/install">Install</a> ·
-  <a href="https://groovysec.com">groovysec.com</a>
-  <br>
-  <sub>Enterprise-grade security testing should not be a function of your budget.</sub>
-  <br>
-  <sub>© 2026 Groovy Security. Apache-2.0 where marked — see
-  <a href="LICENSE">LICENSE</a>, <a href="NOTICE">NOTICE</a> and
-  <a href="COMMERCIAL-COMPONENTS">COMMERCIAL-COMPONENTS</a>. The Groovy Security
-  name and logo are trademarks and are not licensed with the code.</sub>
-</p>
-
+Based on Maestro, © 2026 Groovy Security. Modifications © 2026 Swan and Crow LLC.
+Apache-2.0 where marked; see [LICENSE](LICENSE), [NOTICE](NOTICE) and
+[COMMERCIAL-COMPONENTS](COMMERCIAL-COMPONENTS). "Maestro" and "Groovy Security" are
+trademarks of Groovy Security.

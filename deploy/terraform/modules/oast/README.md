@@ -1,10 +1,10 @@
 # modules/oast — self-hosted Interactsh OAST listener
 
-The out-of-band interaction server behind Maestro's `oast` verification oracle.
+The out-of-band interaction server behind Cassiopeia's `oast` verification oracle.
 
 Blind vulnerability classes — blind SSRF, blind SQLi, XXE, blind SSTI — put nothing in the HTTP response. The only evidence a payload landed is the target reaching out to a host we control. That callback *is* the proof, which is why the oracle refuses to return a verdict without a listener rather than guessing.
 
-**Self-hosted only.** A callback carries the target's IP and frequently whatever a blind payload exfiltrated. Sending that to a public instance (`oast.fun` and friends) would break the guarantee that assessment data stays with the customer — the whole reason Maestro runs in their account. When no listener is configured the oracle reports `oast_unavailable` and the finding stays an honest unverified candidate.
+**Self-hosted only.** A callback carries the target's IP and frequently whatever a blind payload exfiltrated. Sending that to a public instance (`oast.fun` and friends) would break the guarantee that assessment data stays with the customer — the whole reason Cassiopeia runs in their account. When no listener is configured the oracle reports `oast_unavailable` and the finding stays an honest unverified candidate.
 
 ## Status
 
@@ -72,7 +72,7 @@ dig +short NS oast.example.com
 dig @<EIP> +short test.oast.example.com
 ```
 
-## Wiring it to Maestro
+## Wiring it to Cassiopeia
 
 The MCP server reads two values (`mcp-server/src/verification/oast.ts`):
 

@@ -36,7 +36,7 @@ variable "project_id" { type = string }
 
 resource "google_service_account" "maestro_ws" {
   account_id   = "maestro-ws-audit"
-  display_name = "Maestro Workspace Audit"
+  display_name = "Cassiopeia Workspace Audit"
   project      = var.project_id
 }
 

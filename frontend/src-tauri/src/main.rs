@@ -22,7 +22,7 @@ fn log_directory() -> Option<std::path::PathBuf> {
     let home = dirs::home_dir()?;
     #[cfg(target_os = "macos")]
     {
-        Some(home.join("Library").join("Logs").join("Maestro"))
+        Some(home.join("Library").join("Logs").join("Cassiopeia"))
     }
     #[cfg(not(target_os = "macos"))]
     {
@@ -30,7 +30,7 @@ fn log_directory() -> Option<std::path::PathBuf> {
     }
 }
 
-/// Tracing → stdout AND a daily-rolling file (`~/Library/Logs/Maestro/maestro.log`
+/// Tracing → stdout AND a daily-rolling file (`~/Library/Logs/Cassiopeia/cassiopeia.log`
 /// on macOS) so production incidents — like a failed toolkit pull — are
 /// diagnosable after the fact rather than vanishing into a release build's
 /// stdout. Returns the non-blocking writer guard, which MUST be held for the
@@ -38,7 +38,7 @@ fn log_directory() -> Option<std::path::PathBuf> {
 fn init_tracing() -> Option<tracing_appender::non_blocking::WorkerGuard> {
     let (file_layer, guard) = match log_directory() {
         Some(dir) if std::fs::create_dir_all(&dir).is_ok() => {
-            let appender = tracing_appender::rolling::daily(&dir, "maestro.log");
+            let appender = tracing_appender::rolling::daily(&dir, "cassiopeia.log");
             let (non_blocking, guard) = tracing_appender::non_blocking(appender);
             (
                 Some(

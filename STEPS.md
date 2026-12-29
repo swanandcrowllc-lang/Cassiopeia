@@ -167,7 +167,7 @@ sqlmap:
 
 ## LLM Provider Setup
 
-Maestro is driven by an LLM, and each user brings their own credentials. There
+Cassiopeia is driven by an LLM, and each user brings their own credentials. There
 are two brains, selected per-assessment in the desktop app:
 
 | Brain | CLI | Credential modes |

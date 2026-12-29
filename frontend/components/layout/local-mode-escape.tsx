@@ -51,11 +51,11 @@ export function LocalModeEscape({ onUseLocalMode, context }: LocalModeEscapeProp
     <div className="mt-6 border-t pt-5">
       <p className="text-sm font-medium">
         {context === 'discovery'
-          ? "Can't reach the Maestro platform?"
+          ? "Can't reach the Cassiopeia platform?"
           : "Can't sign in?"}
       </p>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        You can run Maestro entirely on this machine instead. Assessments,
+        You can run Cassiopeia entirely on this machine instead. Assessments,
         findings, reports and every scanner work exactly the same — the account
         only decides where findings are stored.
       </p>

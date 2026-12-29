@@ -3,7 +3,7 @@
 /**
  * Setup-credentials wizard, rendered inline inside the Add Cloud Account
  * dialog when the AssumeRole probe fails with "Unable to locate
- * credentials." Lets the user pick how Maestro should authenticate
+ * credentials." Lets the user pick how Cassiopeia should authenticate
  * before assuming the target role, walks them through whichever flow
  * they pick, and caches the resolved source credentials in the macOS
  * keyring (`aws_source` blob) so the next probe attempt — and all
@@ -400,7 +400,7 @@ export function SetupCredentialsWizard({
           ) : (
             ' before it can assume any target role.'
           )}{' '}
-          Pick how Maestro should sign you in — we&apos;ll cache the result so
+          Pick how Cassiopeia should sign you in — we&apos;ll cache the result so
           you only do this once.
         </p>
       </div>
@@ -707,7 +707,7 @@ function SsoFlowSection({
     return (
       <div className="space-y-2">
         <p className="text-muted-foreground">
-          Your SSO session can reach multiple accounts. Pick the one Maestro should sign in as before assuming the target role.
+          Your SSO session can reach multiple accounts. Pick the one Cassiopeia should sign in as before assuming the target role.
         </p>
         <div className="space-y-1 max-h-48 overflow-y-auto">
           {ssoStage.accounts.map((a) => (
@@ -734,7 +734,7 @@ function SsoFlowSection({
     return (
       <div className="space-y-2">
         <p className="text-muted-foreground">
-          Pick which permission-set role Maestro should use as the source identity for AssumeRole.
+          Pick which permission-set role Cassiopeia should use as the source identity for AssumeRole.
         </p>
         <div className="space-y-1 max-h-48 overflow-y-auto">
           {ssoStage.roles.map((r) => (

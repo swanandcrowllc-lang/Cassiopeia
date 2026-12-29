@@ -7,7 +7,7 @@ This repo has 5 test surfaces. Each one runs in its own CI job
 |---|---|---|---|
 | `backend-rs/` | cargo + sqlx | `backend-rs/tests/`, `#[cfg(test)] mod` blocks | `cd backend-rs && cargo test` |
 | `frontend/` | vitest + RTL | `frontend/__tests__/` | `cd frontend && npx vitest run` |
-| `frontend/src-tauri/` | cargo | `#[cfg(test)] mod` in source | `cd frontend/src-tauri && cargo test --bin Maestro` |
+| `frontend/src-tauri/` | cargo | `#[cfg(test)] mod` in source | `cd frontend/src-tauri && cargo test --bin Cassiopeia` |
 | `mcp-server/` | vitest | `mcp-server/tests/` | `cd mcp-server && npx vitest run` |
 | `proxy/` | vitest | `proxy/__tests__/` (if any) | `cd proxy && npm test` |
 
@@ -23,7 +23,7 @@ docker run -d --name backend-rs-test-pg \
 # Then run anywhere:
 cd backend-rs && cargo test
 cd frontend  && npx vitest run
-cd frontend/src-tauri && cargo test --bin Maestro
+cd frontend/src-tauri && cargo test --bin Cassiopeia
 cd mcp-server && npx vitest run
 ```
 

@@ -89,7 +89,7 @@ export async function checkVersionCompatibility(): Promise<CompatibilityStatus> 
       ok: false,
       reason: 'backend_too_old',
       info,
-      message: `Your organization's Maestro backend is running ${info.backendVersion}; this version of the desktop app needs at least ${MIN_BACKEND_VERSION}. Ask your Maestro administrator to upgrade the backend.`,
+      message: `Your organization's Cassiopeia backend is running ${info.backendVersion}; this version of the desktop app needs at least ${MIN_BACKEND_VERSION}. Ask your Cassiopeia administrator to upgrade the backend.`,
     };
   }
 
@@ -98,7 +98,7 @@ export async function checkVersionCompatibility(): Promise<CompatibilityStatus> 
       ok: false,
       reason: 'desktop_too_old',
       info,
-      message: `Your Maestro desktop app (${DESKTOP_VERSION}) is older than the minimum required by your backend (${info.minDesktopVersion}). Restart the app to pull the latest update.`,
+      message: `Your Cassiopeia desktop app (${DESKTOP_VERSION}) is older than the minimum required by your backend (${info.minDesktopVersion}). Restart the app to pull the latest update.`,
     };
   }
 

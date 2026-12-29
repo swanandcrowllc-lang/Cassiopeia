@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# SKELETON — the Maestro (LLM-orchestrated) proving run.
+# SKELETON — the Cassiopeia (LLM-orchestrated) proving run.
 #
 # Same targets, same scope, same SCORER (assert.mjs) as the deterministic harness
 # (run.sh) — but the DRIVER is the real product: Claude Code orchestrating the agent
-# team, instead of run_orchestrator sequential. This is what actually grades Maestro.
+# team, instead of run_orchestrator sequential. This is what actually grades Cassiopeia.
 #
 # Status: the environment setup below is reused verbatim from run.sh (proven). The
 # parts marked >>> SPIKE <<< are NOT yet proven and are the work to do before this is
@@ -131,8 +131,8 @@ cannot be satisfied headlessly, mark it BLOCKED/PARTIAL and continue.
 EOF
 docker cp "$WORK/prompt.txt" "$KALI:/harness/prompt.txt"
 
-# --- 6c. Drive Maestro headless (real LLM, same model as the product) ---------
-log "Run Maestro assessment headless (claude -p, model=$ANTHROPIC_MODEL) — this is the real cost step"
+# --- 6c. Drive Cassiopeia headless (real LLM, same model as the product) ---------
+log "Run Cassiopeia assessment headless (claude -p, model=$ANTHROPIC_MODEL) — this is the real cost step"
 timeout "${LLM_TIMEOUT_SECONDS:-5400}" docker exec \
   -e ANTHROPIC_API_KEY -e ANTHROPIC_MODEL \
   -e MAESTRO_ASSESSMENT_ID=e2e-llm \
@@ -146,7 +146,7 @@ timeout "${LLM_TIMEOUT_SECONDS:-5400}" docker exec \
       --output-format stream-json --verbose' \
   > "$WORK/claude.log" 2>&1 || echo "claude exited non-zero (timeout or max-turns) — scoring whatever it produced"
 
-# --- 7. Read what Maestro produced + score with the SAME assertions -----------
+# --- 7. Read what Cassiopeia produced + score with the SAME assertions -----------
 # IMPORTANT: create_finding writes the SQLite findings table (DB_PATH=/tmp/assess.db);
 # the list_findings tool reads only an in-memory array (empty for an LLM-driven run),
 # so we query the DB directly via the mcp-server's bundled better-sqlite3.
@@ -209,7 +209,7 @@ else
 fi
 
 # --- 9. Score with the SAME assertions, LLM mode (adds trace-integrity gates) --
-log "Score (assert.mjs llm) — Maestro proving run"
+log "Score (assert.mjs llm) — Cassiopeia proving run"
 if [ -f "$DEBUG_DIR/trace-report.json" ]; then
   node "$HERE/assert.mjs" llm "$WORK/result.json" "$WORK/provenance.json" "$DEBUG_DIR/trace-report.json"
 else

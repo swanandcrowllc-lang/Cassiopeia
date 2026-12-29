@@ -359,7 +359,7 @@ export function TerminalView({
       }
 
       // The only CLI we drive is `claude` (see docker/Dockerfile.kali —
-      // /usr/local/bin/claude). The legacy bundled-Maestro-CLI option was
+      // /usr/local/bin/claude). The legacy bundled-Cassiopeia-CLI option was
       // removed in 0.1.20 along with local LLM support.
       //
       // Per-assessment session pinning so Resume works correctly:
@@ -485,7 +485,7 @@ export function TerminalView({
         '[ -n "$b" ] && cp "$b" /root/.claude/.claude.json; fi';
       // MCP preflight (ready phase only). Claude Code does not stop when an
       // MCP server fails to start — the session silently runs without
-      // Maestro's tools, so an agent can end up scanning with raw shell
+      // Cassiopeia's tools, so an agent can end up scanning with raw shell
       // commands (no scope validation, no findings recorded). Start the
       // server exactly as claude will (same generated config) and check it
       // lists its tools. On failure: show the error, wait for the user, and
@@ -494,12 +494,12 @@ export function TerminalView({
       const mcpPreflight = useExec
         ? 'set --; ' +
           'if ! node /opt/pentest/mcp-server/dist/preflight.js /root/.claude/maestro-mcp.json; then ' +
-          'printf "\\n\\033[1;31mMaestro security tools (MCP server) failed to start.\\033[0m\\n' +
+          'printf "\\n\\033[1;31mCassiopeia security tools (MCP server) failed to start.\\033[0m\\n' +
           'Claude would run without them: no scope checks and no findings recorded.\\n' +
           'Press Enter to start Claude anyway, or close this tab.\\n"; read -r _; ' +
-          'set -- --append-system-prompt "Maestro MCP tools failed to load in this session. ' +
+          'set -- --append-system-prompt "Cassiopeia MCP tools failed to load in this session. ' +
           'Do not run security or scanning tools directly through the shell. ' +
-          'Tell the user the Maestro MCP server is not connected and stop."; ' +
+          'Tell the user the Cassiopeia MCP server is not connected and stop."; ' +
           'fi; '
         : '';
       const shellCmd = `unset CLAUDECODE; cd ${JSON.stringify(projectDir)} && ${restoreClaudeJson}; ${mcpPreflight}${useExec ? 'exec ' : ''}${rawCommand}${useExec ? ' "$@"' : ''}`;
@@ -656,7 +656,7 @@ export function TerminalView({
     // the assessment is done. Possible reasons the PTY exits:
     //   - Navigation away from the assessment page (component unmount,
     //     v0.1.43 isConnected cleanup signal-kills the PTY)
-    //   - User closed the Maestro window (PTY dies, container survives)
+    //   - User closed the Cassiopeia window (PTY dies, container survives)
     //   - claude actually exited (user typed /exit, claude crashed)
     //   - tmux server itself died (very rare; container issue)
     //

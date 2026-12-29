@@ -1,6 +1,6 @@
 # Overview
 
-Maestro is an automated security assessment platform — run pentests, code scans, and Cycode-style validations from your laptop. Scans always execute on your machine; you choose whether the results stay there or land in a shared workspace your team can see.
+Cassiopeia is an automated security assessment platform — run pentests, code scans, and Cycode-style validations from your laptop. Scans always execute on your machine; you choose whether the results stay there or land in a shared workspace your team can see.
 
 > [!NOTE] At a glance
 > - **Where work happens:** a Kali Linux container on *your* machine runs every scan.
@@ -12,9 +12,9 @@ Maestro is an automated security assessment platform — run pentests, code scan
 
 You'll need:
 
-1. **Docker Desktop installed and running** — Maestro spins up its Kali container through Docker.
+1. **Docker Desktop installed and running** — Cassiopeia spins up its Kali container through Docker.
 2. **A target you're authorized to test** — a URL, an IP range, or a local repo path.
-3. **Your work email** — only in team mode, so Maestro can find your org's backend automatically. No server URL to type.
+3. **Your work email** — only in team mode, so Cassiopeia can find your org's backend automatically. No server URL to type.
 
 ## Which mode am I in?
 
@@ -34,7 +34,7 @@ You can switch either way from **Config → Data & Sync**. Switching does not mo
 
 Local mode skips this entirely — the app goes straight to the toolkit download.
 
-1. Launch Maestro. On first run it asks for your **work email**.
+1. Launch Cassiopeia. On first run it asks for your **work email**.
 2. The discovery flow looks up your org's per-org backend from your email domain and walks you through Cognito sign-in.
 3. Once you're in, the dashboard loads your org's existing assessments, findings, and reports.
 
@@ -64,7 +64,7 @@ Assessments are driven by an AI "brain" — **Claude** or **Codex** — running 
 
 ## Step 4 — Authorize your target (Scope)
 
-For any live target (a URL or IP), add it to **Config → Scope** first — Maestro refuses to test anything outside your authorized scope. (Skip this for local code scans.) See [Scope](../configuration/scope.md).
+For any live target (a URL or IP), add it to **Config → Scope** first — Cassiopeia refuses to test anything outside your authorized scope. (Skip this for local code scans.) See [Scope](../configuration/scope.md).
 
 ## Step 5 — Run your first assessment
 
@@ -89,7 +89,7 @@ In **team mode**, work is split between your machine and the shared workspace:
 
 In **local mode** the right-hand column moves to a database on this machine as well, and nothing leaves it. The left-hand column is identical in both modes — scanning has always been local.
 
-## Three ways teams use Maestro
+## Three ways teams use Cassiopeia
 
 Pick the workflow that matches where your work starts — each has its own page:
 
@@ -100,7 +100,7 @@ Pick the workflow that matches where your work starts — each has its own page:
 | **Cycode / CSV validation** | Proving which entries in an existing vuln list are exploitable | [Cycode & CSV Validation](./cycode-validation.md) |
 
 > [!TIP] The power move — combine code scan + pentest
-> Run a code scan *and* point an assessment at the deployed app with the same repo selected. Maestro's cross-validation phase proves whether a code flaw is actually exploitable in production. Full walkthrough in [Code Repos and CSV Imports](../code-repos-and-imports/overview.md).
+> Run a code scan *and* point an assessment at the deployed app with the same repo selected. Cassiopeia's cross-validation phase proves whether a code flaw is actually exploitable in production. Full walkthrough in [Code Repos and CSV Imports](../code-repos-and-imports/overview.md).
 
 ## Where to look next
 

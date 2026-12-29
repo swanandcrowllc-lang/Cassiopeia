@@ -1,6 +1,6 @@
 # Scope Configuration — TEMPLATE
 #
-# This file is the OFFLINE FALLBACK only. In production, the Maestro desktop
+# This file is the OFFLINE FALLBACK only. In production, the Cassiopeia desktop
 # app stores scope per-org in the cloud backend; the in-container MCP server
 # fetches it via the cloud-session bridge. You don't need to edit this YAML
 # for normal use — open the desktop app's Scope page instead.

@@ -2,7 +2,7 @@
 # OAST Module — self-hosted Interactsh out-of-band interaction server
 # =============================================================================
 #
-# The listener behind the `oast` oracle in the Maestro verification layer
+# The listener behind the `oast` oracle in the Cassiopeia verification layer
 # (kali-mcp-pentest/docs/oracle-verification-layer.md). Blind vulnerability
 # classes — blind SSRF, blind SQLi, XXE, blind SSTI — put nothing in the HTTP
 # response. The only evidence the payload landed is the target calling back to a
@@ -11,7 +11,7 @@
 # We self-host because a callback carries the target's IP and frequently
 # exfiltrated data. Sending that to a public instance (oast.fun and friends)
 # would break the guarantee that assessment data stays with the customer, which
-# is the whole reason Maestro runs in the customer's own account.
+# is the whole reason Cassiopeia runs in the customer's own account.
 #
 # -----------------------------------------------------------------------------
 # WHY EC2, in a 100%-Fargate estate

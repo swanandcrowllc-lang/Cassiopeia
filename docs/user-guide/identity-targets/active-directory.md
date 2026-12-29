@@ -29,7 +29,7 @@ Sidebar → **Config** → **Identity Targets** → **Add**.
 3. **Domain Controller** → the reachable DC (e.g. `10.0.0.10`).
 4. **Username / Password** *(optional)* → a low-priv domain credential for authenticated tests.
 5. Set **Lockout threshold** and add **Exclusions** (`krbtgt`, `svc-breakglass`, executives) before any spray.
-6. **Verify** → Maestro runs a structural config check.
+6. **Verify** → Cassiopeia runs a structural config check.
 7. **Save**.
 
 > [!NOTE] Under the hood (scope.yml)
@@ -54,7 +54,7 @@ There's no Terraform path for AD — it's an on-prem directory, so setup is the 
 
 ## Safety rails (always on)
 
-- **Account-lockout mandate.** No spray without `lockout_threshold`. Maestro stays below it, one attempt per user per window, with jitter, and aborts on the first observed lockout. `krbtgt` and accounts in `exclusions` are never touched.
+- **Account-lockout mandate.** No spray without `lockout_threshold`. Cassiopeia stays below it, one attempt per user per window, with jitter, and aborts on the first observed lockout. `krbtgt` and accounts in `exclusions` are never touched.
 - **Non-destructive by default.** Enumeration runs freely; DCSync, ticket forging, and relay are gated behind explicit opt-in and pause for confirmation.
 
 ## Troubleshooting

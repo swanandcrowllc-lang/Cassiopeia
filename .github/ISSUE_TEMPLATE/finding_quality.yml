@@ -9,8 +9,8 @@ body:
         Both directions are worth filing — a false positive wastes triage time, and
         a missed vulnerability is worse.
 
-        **Scrub target details before posting**, or send it privately to
-        <security@groovysec.com>.
+        **Scrub target details before posting**, or report it
+        privately as described in SECURITY.md.
   - type: dropdown
     id: direction
     attributes:

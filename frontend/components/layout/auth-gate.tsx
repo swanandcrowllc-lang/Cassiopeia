@@ -355,7 +355,7 @@ export function AuthGate({ onSuccess, onUseLocalMode }: AuthGateProps) {
                 Set Your Password
               </h1>
               <p className="text-sm text-muted-foreground mt-1">
-                Welcome to Maestro. Choose a permanent password for your account.
+                Welcome to Cassiopeia. Choose a permanent password for your account.
               </p>
             </div>
           </CardHeader>
@@ -609,8 +609,8 @@ export function AuthGate({ onSuccess, onUseLocalMode }: AuthGateProps) {
       <Card className="w-full max-w-sm shadow-xl">
         <CardHeader className="items-center space-y-3 pb-3">
           <Image
-            src="/maestro-icon.png"
-            alt="Maestro"
+            src="/cassiopeia-icon.png"
+            alt="Cassiopeia"
             width={64}
             height={64}
             className="h-16 w-16"
@@ -618,7 +618,7 @@ export function AuthGate({ onSuccess, onUseLocalMode }: AuthGateProps) {
           />
           <div className="text-center">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-              Maestro
+              Cassiopeia
             </h1>
             <p className="text-sm text-muted-foreground">Security Platform</p>
           </div>
@@ -835,7 +835,7 @@ export function AuthGate({ onSuccess, onUseLocalMode }: AuthGateProps) {
       </Card>
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground/80">
         <ShieldCheck className="h-3.5 w-3.5" />
-        Secured by Groovy Security
+        Swan and Crow LLC
       </p>
     </div>
   );

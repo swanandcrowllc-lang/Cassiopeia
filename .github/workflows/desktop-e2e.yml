@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 30
     env:
       MAESTRO_TEST_BYPASS_AUTH: "1"
-      MAESTRO_BINARY_PATH: ${{ github.workspace }}/frontend/src-tauri/target/debug/Maestro
+      MAESTRO_BINARY_PATH: ${{ github.workspace }}/frontend/src-tauri/target/debug/Cassiopeia
       TAURI_DRIVER_HOST: 127.0.0.1
       TAURI_DRIVER_PORT: "4444"
       DISPLAY: ":99"
@@ -96,7 +96,7 @@ jobs:
         run: npm run tauri:build -- --debug --no-bundle
         env:
           # Tauri picks the binary name from productName; the result is
-          # `target/debug/Maestro` which MAESTRO_BINARY_PATH points at.
+          # `target/debug/Cassiopeia` which MAESTRO_BINARY_PATH points at.
           RUST_BACKTRACE: "1"
 
       - name: Install e2e suite deps

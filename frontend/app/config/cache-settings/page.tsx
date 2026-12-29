@@ -127,7 +127,7 @@ export default function CacheSettingsPage() {
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Controls how aggressively Maestro reuses prior assessment results to
+        Controls how aggressively Cassiopeia reuses prior assessment results to
         speed up repeat runs of the same target. The defaults are conservative
         — every Nth assessment forces a full re-validation, and any code
         change in a finding&apos;s file invalidates that finding&apos;s cache entry

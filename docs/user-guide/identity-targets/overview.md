@@ -1,11 +1,11 @@
 # Identity Targets
 
-Maestro red-teams your **identity layer** — Active Directory, Entra ID, Microsoft 365, Okta, Google Workspace, and Ping — the surface attackers use to turn one foothold into tenant-wide takeover.
+Cassiopeia red-teams your **identity layer** — Active Directory, Entra ID, Microsoft 365, Okta, Google Workspace, and Ping — the surface attackers use to turn one foothold into tenant-wide takeover.
 
 > [!NOTE] At a glance
 > - **What it unlocks:** the identity-recon → identity-exploit → identity-analysis phases on every assessment where `identity_targets` is in scope.
 > - **Six providers, one surface:** on-prem AD, Entra ID / Azure AD, Microsoft 365, Okta, Google Workspace, and PingOne / PingFederate.
-> - **Fail-closed:** with nothing scoped, every identity tool is rejected — Maestro never touches identity infrastructure you haven't explicitly authorized.
+> - **Fail-closed:** with nothing scoped, every identity tool is rejected — Cassiopeia never touches identity infrastructure you haven't explicitly authorized.
 > - **Two safety rails, always on:** the account-lockout mandate and non-destructive-by-default gating.
 > - **Output:** an **Identity Companion Report** PDF — the analog of the Cloud and SAST companion reports.
 
@@ -53,7 +53,7 @@ Sidebar → **Config** → **Identity Targets** → **Add**. The form is provide
 
 1. **Provider** — pick the `kind`. The form then shows only the fields that provider needs.
 2. **Per-provider fields** — fill them in (each walkthrough lists the exact labels).
-3. **Verify** — Maestro runs a structural config check to confirm the entry is well-formed before you commit it.
+3. **Verify** — Cassiopeia runs a structural config check to confirm the entry is well-formed before you commit it.
 4. **Save** — writes the target to scope and stores its credential.
 
 > [!TIP] Lead with the UI
@@ -99,7 +99,7 @@ identifier the tools validate against.
 These apply on **every** provider page — they are stated again per page because they are non-negotiable.
 
 - **Account-lockout mandate.** Set `lockout_threshold` on any target you'll spray.
-  Maestro sprays **below** the threshold (with a safety margin), **one attempt per
+  Cassiopeia sprays **below** the threshold (with a safety margin), **one attempt per
   user per window**, with jitter, and **aborts on the first observed lockout**.
   Break-glass / executive accounts in `exclusions` are never touched. A spray tool
   with no threshold is **blocked**, not guessed.

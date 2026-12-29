@@ -354,7 +354,7 @@ export default function RepositoriesPage() {
   };
 
   const handleAddRepo = () => {
-    // Local-directory repos were removed in v0.1.57 — Maestro is an
+    // Local-directory repos were removed in v0.1.57 — Cassiopeia is an
     // enterprise tool, teams attach via Git hosts. The UI no longer
     // exposes a local tab.
     if (!newRepoGithubUrl) {

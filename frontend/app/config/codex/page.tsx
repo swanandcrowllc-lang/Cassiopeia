@@ -140,7 +140,7 @@ export default function CodexAuthPage() {
       <div>
         <h1 className="text-3xl font-bold">Codex Authentication</h1>
         <p className="text-muted-foreground">
-          Connect the OpenAI Codex CLI so Maestro can run AI-powered security
+          Connect the OpenAI Codex CLI so Cassiopeia can run AI-powered security
           assessments with GPT-5.5.
         </p>
       </div>

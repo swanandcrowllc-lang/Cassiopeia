@@ -21,7 +21,7 @@ ADC tokens come from your `gcloud` session — Terraform isn't involved in minti
 ```hcl
 variable "project_id" { type = string }
 variable "user_email" {
-  description = "Email of the user whose ADC will be used by Maestro."
+  description = "Email of the user whose ADC will be used by Cassiopeia."
   type        = string
 }
 
@@ -71,7 +71,7 @@ variable "project_id" { type = string }
 
 resource "google_service_account" "maestro" {
   account_id   = "maestro-audit"
-  display_name = "Maestro Security Audit"
+  display_name = "Cassiopeia Security Audit"
   project      = var.project_id
 }
 

@@ -392,7 +392,7 @@ function CoverageDashboard() {
               <Shield className="h-6 w-6 text-primary" />
             </div>
             <div className="flex-1">
-              <h2 className="text-lg font-semibold mb-1">Welcome to Maestro</h2>
+              <h2 className="text-lg font-semibold mb-1">Welcome to Cassiopeia</h2>
               <p className="text-sm text-muted-foreground mb-4">
                 Your org&apos;s cloud is ready. Kick off a security assessment, hook up a code repo for SAST, or import findings — everything flows into your team&apos;s shared cloud database.
               </p>

@@ -17,8 +17,8 @@ import { ReadOnlyBanner } from '@/components/layout/read-only-banner';
 import { LiveAssessmentsPopup } from '@/components/live-assessments-popup';
 
 export const metadata: Metadata = {
-  title: 'Maestro - Security Assessment Platform',
-  description: 'Enterprise automated ethical hacking system by Groovy Security',
+  title: 'Cassiopeia - Security Assessment Platform',
+  description: 'Enterprise automated ethical hacking system',
 };
 
 export default function RootLayout({

@@ -1,5 +1,5 @@
 # =============================================================================
-# Maestro Backend (Rust port) — Production Image
+# Cassiopeia Backend (Rust port) — Production Image
 # =============================================================================
 # This image is published to Groovy's private ECR (repo: maestro-backend-rs)
 # and pulled by every customer's ECS cluster. The Python `maestro-backend`

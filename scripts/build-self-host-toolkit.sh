@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build the Maestro Kali toolkit image from source.
+# Build the Cassiopeia Kali toolkit image from source.
 #
 # The managed product pulls a prebuilt image from Groovy's private GHCR. A
 # self-hosted deployment has no access to that registry, so it builds the same

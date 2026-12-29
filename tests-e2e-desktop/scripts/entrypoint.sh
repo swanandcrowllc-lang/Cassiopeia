@@ -37,9 +37,9 @@ for i in $(seq 1 30); do
 done
 
 # Sanity-check the binary the tests are about to drive.
-if [ ! -x "${MAESTRO_BINARY_PATH:-/app/bin/Maestro}" ]; then
-  echo "binary missing or not executable: ${MAESTRO_BINARY_PATH:-/app/bin/Maestro}" >&2
-  echo "mount the built Tauri binary at /app/bin/Maestro (or set MAESTRO_BINARY_PATH)" >&2
+if [ ! -x "${MAESTRO_BINARY_PATH:-/app/bin/Cassiopeia}" ]; then
+  echo "binary missing or not executable: ${MAESTRO_BINARY_PATH:-/app/bin/Cassiopeia}" >&2
+  echo "mount the built Tauri binary at /app/bin/Cassiopeia (or set MAESTRO_BINARY_PATH)" >&2
   exit 1
 fi
 

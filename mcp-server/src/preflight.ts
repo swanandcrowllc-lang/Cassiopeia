@@ -40,7 +40,7 @@ function fail(message: string): never {
 }
 
 /**
- * Read one server from Codex's config.toml. Maestro generates that file
+ * Read one server from Codex's config.toml. Cassiopeia generates that file
  * (terminal.rs ensure_codex_mcp_config) in a fixed shape — string values,
  * string arrays, and numbers under [mcp_servers.<name>] and
  * [mcp_servers.<name>.env] — so this reads exactly that subset rather than

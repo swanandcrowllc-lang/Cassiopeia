@@ -71,7 +71,7 @@ export function AssessmentDetailSidebar({
     const proceed = window.confirm(
       localMode
         ? 'Mark this assessment as completed?\n\n' +
-            'Maestro will first copy in the latest findings and reports from the assessment engine.'
+            'Cassiopeia will first copy in the latest findings and reports from the assessment engine.'
         : 'Push all findings from this run to the dashboard and mark the assessment as completed?\n\n' +
             'This is the manual fallback. If the report agent ran, it should have already done this with the curated finding set.',
     );

@@ -676,7 +676,7 @@ When reporting findings to the user:
 - `skills/team-assessment/SKILL.md` - **Team-based assessment orchestration (PRIMARY for full assessments)**
 - `skills/*/SKILL.md` - Agent capabilities and best practices
 - `STEPS.md` - User guide (refer users here for setup help)
-- `SELF-HOSTING.md` - Running Maestro on the operator's own infrastructure (open core)
+- `SELF-HOSTING.md` - Running Cassiopeia on the operator's own infrastructure (open core)
 
 ## Getting Started
 

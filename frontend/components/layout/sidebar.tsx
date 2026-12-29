@@ -112,15 +112,15 @@ export function Sidebar() {
       {/* Logo */}
       <div className="flex h-14 items-center gap-2.5 px-4">
         <Image
-          src="/maestro-icon.png"
-          alt="Maestro"
+          src="/cassiopeia-icon.png"
+          alt="Cassiopeia"
           width={32}
           height={32}
           className="h-8 w-8"
         />
         <div className="flex flex-col">
           <span className="font-semibold text-[15px] leading-tight tracking-tight text-foreground">
-            Maestro
+            Cassiopeia
           </span>
           <span className="text-[10px] text-muted-foreground leading-tight">
             Security Platform

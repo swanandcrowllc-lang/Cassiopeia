@@ -1,6 +1,6 @@
 # Cache Settings
 
-Cache Settings controls how aggressively Maestro reuses prior assessment results to speed up repeat runs of the same target.
+Cache Settings controls how aggressively Cassiopeia reuses prior assessment results to speed up repeat runs of the same target.
 
 > [!NOTE] At a glance
 > - Find it at **Sidebar → Config → Cache Settings** (page title: **Cache settings**).
@@ -18,7 +18,7 @@ These settings are per-org and load from your cloud backend. If the page can't l
 
 ## What caching does
 
-When you re-run an assessment against a target you've tested before, Maestro can reuse earlier results instead of re-scanning everything. That makes repeat runs faster and cheaper. The trade-off is freshness — cached results can lag behind reality, which is why the page includes revalidation cadence, TTLs, and a drift safety net.
+When you re-run an assessment against a target you've tested before, Cassiopeia can reuse earlier results instead of re-scanning everything. That makes repeat runs faster and cheaper. The trade-off is freshness — cached results can lag behind reality, which is why the page includes revalidation cadence, TTLs, and a drift safety net.
 
 > [!TIP]
 > Leave the defaults in place unless you have a specific reason to change them. This is an advanced, optional page.

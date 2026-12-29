@@ -35,8 +35,8 @@ function LicenseExpiredContent() {
       <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 shadow-xl">
         <div className="flex flex-col items-center gap-4">
           <Image
-            src="/maestro-icon.png"
-            alt="Maestro"
+            src="/cassiopeia-icon.png"
+            alt="Cassiopeia"
             width={64}
             height={64}
             className="h-16 w-16 opacity-50"

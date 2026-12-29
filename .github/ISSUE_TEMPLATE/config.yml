@@ -1,14 +1,14 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 🔒 Security vulnerability in Maestro
-    url: https://github.com/Shmalex405/maestro/security/policy
+  - name: 🔒 Security vulnerability in Cassiopeia
+    url: https://github.com/swanandcrowllc-lang/Cassiopeia/security/policy
     about: >-
-      Report privately by email, never as a public issue. Maestro holds cloud and
+      Report privately, never as a public issue. Cassiopeia holds cloud and
       identity credentials and drives live exploitation, so a flaw here affects
       every system an operator is authorized to test.
   - name: 💡 Feature idea or general feedback
-    url: https://github.com/Shmalex405/maestro/discussions
+    url: https://github.com/swanandcrowllc-lang/Cassiopeia/discussions
     about: Suggestions, questions and "this workflow is awkward" belong in Discussions.
-  - name: 💼 Commercial licensing, attestation or paid support
+  - name: 💼 Groovy Security commercial license
     url: mailto:support@groovysec.com
-    about: The signed pentest attestation, CVP enrollment, hosted OAST, support.
+    about: Questions about the commercially licensed Maestro components.

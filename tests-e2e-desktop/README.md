@@ -25,14 +25,14 @@ needed.
 ## Building the binary
 
 The test runner expects a debug-built Tauri binary at
-`frontend/src-tauri/target/debug/Maestro` (override with
+`frontend/src-tauri/target/debug/Cassiopeia` (override with
 `MAESTRO_BINARY_PATH`). Build it from the repo root:
 
 ```bash
 cd frontend
 pnpm install
 pnpm tauri build --debug
-# binary is now at src-tauri/target/debug/Maestro on macOS/Linux
+# binary is now at src-tauri/target/debug/Cassiopeia on macOS/Linux
 ```
 
 ## Running locally on Linux

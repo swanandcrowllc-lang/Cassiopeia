@@ -1,6 +1,6 @@
 //! Hide the console window of child processes on Windows.
 //!
-//! Maestro is a GUI-subsystem app, so it has no console of its own. When it
+//! Cassiopeia is a GUI-subsystem app, so it has no console of its own. When it
 //! spawns a console program (`docker.exe`, `git`, `cmd`, `taskkill`, ...)
 //! Windows gives that child a brand-new console window unless the
 //! `CREATE_NO_WINDOW` creation flag is set. On Windows 11 that console is

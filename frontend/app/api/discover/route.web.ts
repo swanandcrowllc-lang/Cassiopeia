@@ -1,6 +1,6 @@
 import { getCustomerConfig } from '@/lib/customer-registry';
 
-// Public discovery endpoint for the Maestro desktop app.
+// Public discovery endpoint for the Cassiopeia desktop app.
 //
 // Called on first launch with the user's work email. Returns the backend URL
 // and Cognito settings so the desktop app can auto-configure itself — the user

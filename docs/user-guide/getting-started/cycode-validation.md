@@ -4,13 +4,13 @@ Already have a Cycode dashboard or CSV export of vulnerabilities? Find out which
 
 > [!NOTE] At a glance
 > - **You provide:** a CSV from Cycode, Snyk, Wiz, or a manual checklist.
-> - **Maestro runs:** a validation assessment that re-tests each entry against a live target.
+> - **Cassiopeia runs:** a validation assessment that re-tests each entry against a live target.
 > - **You get:** one of three verdicts per finding — **EXPLOITED**, **PARTIAL**, or **NOT EXPLOITABLE** — with real evidence.
 
 ## Steps
 
 1. Go to **Import** → paste or upload the CSV.
-2. Maestro parses the rows into **imported findings** (kept separate from native findings) and previews them.
+2. Cassiopeia parses the rows into **imported findings** (kept separate from native findings) and previews them.
 3. Click **Validate** on any imported finding to spawn an assessment that re-tests it against a live target.
 4. The result writes back to the finding with its verdict and the captured request/response evidence.
 

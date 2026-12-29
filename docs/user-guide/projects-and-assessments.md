@@ -54,7 +54,7 @@ ACME Backend
 Best for in-house security teams with a stable set of products. Projects mirror your product taxonomy.
 
 ```
-Maestro Desktop App
+Cassiopeia Desktop App
 ├── 2026-04-30 SAST + DAST cross-val
 └── 2026-04-15 Quarterly health check
 

@@ -578,7 +578,7 @@ pub async fn clear_merged_credentials_file() -> Result<()> {
 
 /// Materialize the cloud scope (apps, repo paths, networks, domains) to
 /// a host-side file the in-container Docker bind logic reads at
-/// container-create time. The Maestro UI's Scope page writes scope to
+/// container-create time. The Cassiopeia UI's Scope page writes scope to
 /// the per-org cloud DB; this command snapshots that to disk so
 /// docker.rs::expected_binds can derive RO mounts for in-scope repo
 /// paths without an HTTP fetch (binds is sync, called before any
@@ -586,7 +586,7 @@ pub async fn clear_merged_credentials_file() -> Result<()> {
 ///
 /// Tier 2 (v0.1.54) needs this so the container's read view shrinks
 /// from "everything in $HOME" to "only the user's authorized scope
-/// repos plus the Maestro project". Same atomic-write pattern as
+/// repos plus the Cassiopeia project". Same atomic-write pattern as
 /// write_merged_credentials_file.
 #[tauri::command(rename_all = "snake_case")]
 pub async fn write_merged_scope_file(value: serde_json::Value) -> Result<()> {

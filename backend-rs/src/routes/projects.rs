@@ -91,7 +91,7 @@ async fn create_project(
     // Defense-in-depth — every legacy project row in prod had status=NULL
     // somehow (see migration 0010_projects_status_backfill.sql), and the
     // result was that the `?status=active` filter never matched any of
-    // them, making newly-created projects invisible in the Maestro sidebar.
+    // them, making newly-created projects invisible in the Cassiopeia sidebar.
     sqlx::query(
         r#"INSERT INTO projects (id, name, description, status, org_id, created_by, scope)
            VALUES ($1, $2, $3, 'active'::projectstatus, $4, $5, COALESCE($6, '{}'::jsonb))"#,

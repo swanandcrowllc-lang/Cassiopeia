@@ -1,5 +1,5 @@
 # =============================================================================
-# Maestro Self-Host — Variables
+# Cassiopeia Self-Host — Variables
 # =============================================================================
 #
 # Compare with customer-deploy/variables.tf: every `groovy_*` variable is gone.
@@ -80,7 +80,7 @@ variable "route53_zone_id" {
 
 variable "container_image" {
   description = <<-EOT
-    Image URI for the Maestro backend API.
+    Image URI for the Cassiopeia backend API.
 
     Build it from backend-rs/ in the application repo and push it to your own
     registry — most simply your own ECR in this account:

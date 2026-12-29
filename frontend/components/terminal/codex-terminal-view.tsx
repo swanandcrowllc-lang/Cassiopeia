@@ -381,12 +381,12 @@ export function CodexTerminalView({
       // MCP preflight (ready phase only) — same check as terminal-view.tsx:
       // start the server exactly as Codex will (its generated config.toml)
       // and confirm it lists tools, so Codex never silently runs without
-      // Maestro's tools. Codex has no flag to add a system instruction, so a
+      // Cassiopeia's tools. Codex has no flag to add a system instruction, so a
       // failure shows the error and waits; continuing is the user's call.
       // NOTE: no single quotes in here — shellCmd is wrapped in '...' below.
       const mcpPreflight = useExec
         ? 'if ! node /opt/pentest/mcp-server/dist/preflight.js /root/.codex/config.toml; then ' +
-          'printf "\\n\\033[1;31mMaestro security tools (MCP server) failed to start.\\033[0m\\n' +
+          'printf "\\n\\033[1;31mCassiopeia security tools (MCP server) failed to start.\\033[0m\\n' +
           'Codex would run without them: no scope checks and no findings recorded.\\n' +
           'Press Enter to start Codex anyway, or close this tab.\\n"; read -r _; ' +
           'fi; '

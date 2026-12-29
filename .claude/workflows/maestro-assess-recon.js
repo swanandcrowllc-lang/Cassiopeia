@@ -1,4 +1,4 @@
-// maestro-assess-recon — Workflow chunk A of the Maestro security assessment.
+// maestro-assess-recon — Workflow chunk A of the Cassiopeia security assessment.
 // ============================================================================
 // This is the first of three Workflow chunks that replace the Team-system
 // orchestration (TeamCreate + Agent) the team lead used to drive by hand.
@@ -8,7 +8,7 @@
 //   - Phase 2b (sequential): sast-analysis  (reads sast-scan's checkpoint)
 //
 // WHY A SEPARATE CHUNK (not one monolithic workflow): workflows run in the
-// background and cannot drive interactive OTP, and Maestro re-auths between
+// background and cannot drive interactive OTP, and Cassiopeia re-auths between
 // phases (15-min JWT TTL). So the interactive `/assess` lead handles Phase 1
 // auth, invokes this chunk, then re-auths before invoking chunk B. Chunk
 // boundaries sit exactly on the existing token-refresh points.
@@ -43,7 +43,7 @@
 
 export const meta = {
   name: 'maestro-assess-recon',
-  description: 'Maestro assessment chunk A — recon-infra ‖ sast-scan ‖ cloud-recon, then sast-analysis',
+  description: 'Cassiopeia assessment chunk A — recon-infra ‖ sast-scan ‖ cloud-recon, then sast-analysis',
   phases: [
     { title: 'Recon + SAST Scan', detail: 'recon-infra ‖ sast-scan ‖ cloud-recon (cloud scope only)' },
     { title: 'SAST Analysis', detail: 'sast-analysis reads the sast-scan checkpoint' },

@@ -1,6 +1,6 @@
 # Overview
 
-Scheduled DAST runs the **deterministic** scanning pipeline — nuclei, nikto, sqlmap, plus Maestro's own web/API tests — against your in-scope targets on a recurring cadence or on demand. It is the continuous, no-LLM tier: cheap, repeatable, and safe to leave running on a schedule.
+Scheduled DAST runs the **deterministic** scanning pipeline — nuclei, nikto, sqlmap, plus Cassiopeia's own web/API tests — against your in-scope targets on a recurring cadence or on demand. It is the continuous, no-LLM tier: cheap, repeatable, and safe to leave running on a schedule.
 
 > [!NOTE] At a glance
 > - **What it is:** the same scanner fleet a full assessment uses, driven by a deterministic pipeline (no LLM in the loop) so every run is repeatable and inexpensive.

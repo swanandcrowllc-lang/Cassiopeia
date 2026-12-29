@@ -2713,7 +2713,7 @@ export const api = {
       //
       // When the AssumeRole probe fails with "Unable to locate
       // credentials," the Add Cloud Account dialog switches into a
-      // setup-credentials state. The user picks how they want Maestro
+      // setup-credentials state. The user picks how they want Cassiopeia
       // to authenticate before assuming the role, and we cache the
       // resolved source credentials in the macOS keyring at the
       // `aws_source` blob (see `secrets.rs`).
@@ -2785,7 +2785,7 @@ export const api = {
       },
 
       // Read the currently cached source credential (if any) so the UI
-      // can show what identity Maestro will assume roles FROM. Returns
+      // can show what identity Cassiopeia will assume roles FROM. Returns
       // null when nothing has been set up yet (fresh install / never ran
       // the wizard) — the keyring returns an empty `{}` in that case,
       // which has no `kind` discriminant.

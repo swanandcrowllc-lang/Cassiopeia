@@ -133,5 +133,5 @@ echo "Tree verified and safe to publish."
 echo
 echo "Next (deliberate, manual):"
 echo "  cd $OUT"
-echo "  git init && git add -A && git commit -m 'Initial commit — Maestro open core'"
+echo "  git init && git add -A && git commit -m 'Initial commit — Cassiopeia open core'"
 echo "  gh repo create <owner>/<name> --private --source=. --push   # private first, review, then flip"

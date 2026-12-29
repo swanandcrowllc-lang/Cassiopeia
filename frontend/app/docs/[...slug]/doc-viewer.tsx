@@ -288,7 +288,7 @@ export function DocViewer({ slug }: { slug: string }) {
             <CardTitle>Docs</CardTitle>
           </CardHeader>
           <CardContent>
-            The user guide is only available in the Maestro desktop app.
+            The user guide is only available in the Cassiopeia desktop app.
           </CardContent>
         </Card>
       </div>

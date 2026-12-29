@@ -11,7 +11,7 @@ Register a local repo once, then scan it for code-level vulnerabilities — SQL 
 
 1. Sidebar → **Code Repos** → **Add Repository**.
 2. Click **Browse** and pick the local clone path (e.g. `/Users/you/work/myapp`).
-3. Maestro detects the languages (TypeScript, Python, Go, …) and registers the repo with your org's cloud.
+3. Cassiopeia detects the languages (TypeScript, Python, Go, …) and registers the repo with your org's cloud.
 
 > [!IMPORTANT] The path is per-machine
 > Teammates see the same repo entry (name + description), but **not your path**. Each person re-links the entry to their own local clone. Register once; everyone maps it locally.

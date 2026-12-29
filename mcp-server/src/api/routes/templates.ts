@@ -42,7 +42,7 @@ const BUILTIN_TEMPLATES: Omit<PromptTemplate, 'created_at' | 'updated_at'>[] = [
       web_app: 'Test for all OWASP Top 10 categories systematically',
       report: 'Include OWASP category mapping for each finding'
     },
-    author: 'Maestro',
+    author: 'Cassiopeia',
     usage_count: 0,
     tags: ['owasp', 'web', 'standard'],
     is_builtin: true,
@@ -61,7 +61,7 @@ const BUILTIN_TEMPLATES: Omit<PromptTemplate, 'created_at' | 'updated_at'>[] = [
       vuln_scan: 'Include PCI-DSS specific vulnerability checks',
       report: 'Map all findings to PCI-DSS requirements (e.g., Req 6.5.x)'
     },
-    author: 'Maestro',
+    author: 'Cassiopeia',
     usage_count: 0,
     tags: ['pci', 'compliance', 'payment'],
     is_builtin: true,
@@ -79,7 +79,7 @@ const BUILTIN_TEMPLATES: Omit<PromptTemplate, 'created_at' | 'updated_at'>[] = [
       recon: 'Enumerate API endpoints and document authentication methods',
       web_app: 'Test BOLA, BFLA, injection, and rate limiting on each endpoint'
     },
-    author: 'Maestro',
+    author: 'Cassiopeia',
     usage_count: 0,
     tags: ['api', 'rest', 'graphql', 'authentication'],
     is_builtin: true,
@@ -97,7 +97,7 @@ const BUILTIN_TEMPLATES: Omit<PromptTemplate, 'created_at' | 'updated_at'>[] = [
     phase_instructions: {
       report: 'Clearly mark which findings are release-blocking vs advisory'
     },
-    author: 'Maestro',
+    author: 'Cassiopeia',
     usage_count: 0,
     tags: ['release', 'ci-cd', 'gate', 'quick'],
     is_builtin: true,
@@ -114,7 +114,7 @@ const BUILTIN_TEMPLATES: Omit<PromptTemplate, 'created_at' | 'updated_at'>[] = [
     phase_instructions: {
       recon: 'Quick scan only - prioritize breadth over depth'
     },
-    author: 'Maestro',
+    author: 'Cassiopeia',
     usage_count: 0,
     tags: ['recon', 'discovery', 'quick'],
     is_builtin: true,
@@ -132,7 +132,7 @@ const BUILTIN_TEMPLATES: Omit<PromptTemplate, 'created_at' | 'updated_at'>[] = [
       exploit: 'Validate all HIGH and CRITICAL findings with proof of exploitability',
       report: 'Include detailed exploitation evidence and attack narratives'
     },
-    author: 'Maestro',
+    author: 'Cassiopeia',
     usage_count: 0,
     tags: ['pentest', 'comprehensive', 'exploitation'],
     is_builtin: true,
@@ -149,7 +149,7 @@ const BUILTIN_TEMPLATES: Omit<PromptTemplate, 'created_at' | 'updated_at'>[] = [
     phase_instructions: {
       sast: 'Run all available scanners - Semgrep, Bandit, Gitleaks, dependency checks'
     },
-    author: 'Maestro',
+    author: 'Cassiopeia',
     usage_count: 0,
     tags: ['code', 'sast', 'secrets', 'dependencies'],
     is_builtin: true,
@@ -166,7 +166,7 @@ const BUILTIN_TEMPLATES: Omit<PromptTemplate, 'created_at' | 'updated_at'>[] = [
     phase_instructions: {
       report: 'Map findings to SOC 2 Trust Services Criteria'
     },
-    author: 'Maestro',
+    author: 'Cassiopeia',
     usage_count: 0,
     tags: ['soc2', 'compliance', 'audit'],
     is_builtin: true,

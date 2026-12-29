@@ -1,6 +1,6 @@
-# Self-Hosting Maestro
+# Self-Hosting Cassiopeia
 
-How to run Maestro entirely on your own infrastructure, from the Apache-2.0 open
+How to run Cassiopeia entirely on your own infrastructure, from the Apache-2.0 open
 core, with no runtime dependency on Groovy Security.
 
 Two modes: **local** (everything on this machine, no AWS) and **team** (your own
@@ -304,7 +304,7 @@ running, toolkit image found, MCP server connected with a non-zero tool count.
 Then edit `config/scope.yml` to your authorized targets and run an assessment.
 Start with something small and known-vulnerable rather than production.
 
-You must hold documented authorization for every target. Maestro sends real
+You must hold documented authorization for every target. Cassiopeia sends real
 payloads, forges tokens, and reads data — see [`NOTICE`](NOTICE).
 
 ---
@@ -333,7 +333,7 @@ enrolled. Consequences:
 - Recon, SAST, compliance mapping, and reporting are generally unaffected
 
 Options: apply to Anthropic's programme for your own organization (independent of
-Maestro); use the Codex/OpenAI brain, subject to OpenAI's own policies; or accept
+Cassiopeia); use the Codex/OpenAI brain, subject to OpenAI's own policies; or accept
 partial coverage. None of these are things Groovy can grant you.
 
 This is not a licensing restriction and not an artificial limitation — it is a

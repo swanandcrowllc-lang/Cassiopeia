@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 //
-// Emit the public facts about this Maestro build as JSON.
+// Emit the public facts about this Cassiopeia build as JSON.
 //
 // These four numbers appear on groovysec.com, and every one of them has been
 // wrong there at some point — the website carried "21 agents / 213 tools / 232

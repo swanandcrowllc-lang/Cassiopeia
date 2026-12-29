@@ -6,10 +6,10 @@ Recipes for connecting an AWS account — CLI profile, assume-role, or access ke
 > - **Most teams want managed, not these recipes.** Managed mode is the default and needs no per-operator credentials — see [Managed Setup](./managed-setup.md). The recipes on this page are the **self-managed** fallback (an operator assumes the role from their own identity).
 > - **Three self-managed methods:** CLI Profile, Assume Role *(best of the three)*, and Access Keys.
 > - **Shared permission set:** all three attach `SecurityAudit` plus a small read-only addendum.
-> - **These require `trust_mode = "assume_role"` on the role AND switching the assessment's "Assume from" picker off "Maestro cloud — managed".** A self-managed (external-ID) role cannot be assumed by the managed broker — match the role's trust mode to the picker.
+> - **These require `trust_mode = "assume_role"` on the role AND switching the assessment's "Assume from" picker off "Cassiopeia cloud — managed".** A self-managed (external-ID) role cannot be assumed by the managed broker — match the role's trust mode to the picker.
 
 > [!TIP] New here?
-> Start with the [Cloud Accounts overview](./overview.md) for the managed-vs-self-managed decision and the method matrix. Setting up **managed mode** for your org — including the cross-account case where Maestro runs in one account and assesses another — is in [Managed Setup](./managed-setup.md).
+> Start with the [Cloud Accounts overview](./overview.md) for the managed-vs-self-managed decision and the method matrix. Setting up **managed mode** for your org — including the cross-account case where Cassiopeia runs in one account and assesses another — is in [Managed Setup](./managed-setup.md).
 
 > [!NOTE] The permission set below is intentionally read-only
 > `SecurityAudit` + `MaestroReadOnlyAddendum` grant only reads — no `PutObject`, `InvokeFunction`, `GetSecretValue`, or `AssumeRole`-out. This pairs with the assessment tools, which default to non-mutating: the active probes (Lambda URL invocation, the S3 public-write test, secret-*value* reads) are opt-in. So even if a probe is enabled, this role denies the authenticated calls it would make — and the tool default is what holds back the probes that target a resource's *public* endpoint, which no IAM policy can gate. Do **not** widen this policy to "make a test pass": a denied write is the role working as designed.
@@ -49,7 +49,7 @@ resource "aws_iam_user_policy" "maestro_read_only_addendum" {
 }
 ```
 
-The user's access keys still need to be generated separately (see the Access Keys recipe) and configured in your local `~/.aws/credentials` under a profile name. Maestro then reads from that profile.
+The user's access keys still need to be generated separately (see the Access Keys recipe) and configured in your local `~/.aws/credentials` under a profile name. Cassiopeia then reads from that profile.
 
 ::: tab Manual
 **If you already use AWS SSO** (typical for org accounts):
@@ -88,7 +88,7 @@ This is the recipe published as a standalone Terraform stack at `kali-mcp-pentes
 ::: tab Terraform
 ```hcl
 variable "assumer_principal_arn" {
-  description = "ARN of the IAM principal Maestro authenticates as. Get from `aws sts get-caller-identity`."
+  description = "ARN of the IAM principal Cassiopeia authenticates as. Get from `aws sts get-caller-identity`."
   type        = string
 }
 

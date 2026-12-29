@@ -309,7 +309,7 @@ pub async fn get_docker_status() -> Result<DockerStatus> {
 /// installation token) so the Rust container lifecycle can pull the private
 /// toolkit image authenticated. The frontend calls this immediately after
 /// fetching credentials from `/api/v1/toolkit/registry-credentials`, BEFORE
-/// starting the container — so a Maestro Cloud login is all the user needs.
+/// starting the container — so a Cassiopeia Cloud login is all the user needs.
 #[tauri::command]
 pub async fn set_toolkit_credentials(
     state: State<'_, Arc<RwLock<AppState>>>,

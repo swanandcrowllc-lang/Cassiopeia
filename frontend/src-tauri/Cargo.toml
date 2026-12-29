@@ -1,14 +1,14 @@
 [package]
-name = "maestro"
+name = "cassiopeia"
 version = "0.1.102"
-description = "Maestro - Enterprise Automated Ethical Hacking Platform by Groovy Security"
+description = "Cassiopeia - Enterprise Automated Ethical Hacking Platform (derived from Maestro)"
 authors = ["Security Team"]
 license = "Apache-2.0"
 repository = ""
 edition = "2021"
 
 [[bin]]
-name = "Maestro"
+name = "Cassiopeia"
 path = "src/main.rs"
 
 [build-dependencies]
@@ -37,7 +37,7 @@ directories = "5"
 dirs = "5"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-tracing-appender = "0.2"  # rolling file sink for ~/Library/Logs/Maestro
+tracing-appender = "0.2"  # rolling file sink for ~/Library/Logs/Cassiopeia
 parking_lot = "0.12"  # For thread-safe database access
 regex = "1"  # For text-based tool call extraction fallback
 tauri-plugin-pty = "0.2"

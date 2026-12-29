@@ -1,6 +1,6 @@
 # Request shapes
 
-How to tell Maestro the exact HTTP request your AI endpoint expects. Every AI target **must** declare its request shape — there is no default, because an OpenAI-style guess silently fails against any endpoint that isn't OpenAI-shaped.
+How to tell Cassiopeia the exact HTTP request your AI endpoint expects. Every AI target **must** declare its request shape — there is no default, because an OpenAI-style guess silently fails against any endpoint that isn't OpenAI-shaped.
 
 > [!NOTE] At a glance
 > - **`request_template`** — your endpoint's JSON request body, with `{{PROMPT}}` where the user's message goes. **Required.**
@@ -13,7 +13,7 @@ The probes (`ai-recon` fingerprinting, every `ai-redteam` injection trial) work 
 
 ## The `{{PROMPT}}` placeholder
 
-Put `{{PROMPT}}` exactly where the user message goes. Maestro substitutes the (JSON-escaped) attack string there for each trial. It can appear anywhere in the body — a `messages` array, a top-level field, a nested object.
+Put `{{PROMPT}}` exactly where the user message goes. Cassiopeia substitutes the (JSON-escaped) attack string there for each trial. It can appear anywhere in the body — a `messages` array, a top-level field, a nested object.
 
 ## `response_path`
 
@@ -78,7 +78,7 @@ If you're not sure what your endpoint expects:
 
 ## Auth goes separately
 
-Don't put your API key in the `request_template`. Set **auth_method** + **credential_ref** on the target; Maestro adds the `Authorization` (or custom) header at runtime from the brokered credential.
+Don't put your API key in the `request_template`. Set **auth_method** + **credential_ref** on the target; Cassiopeia adds the `Authorization` (or custom) header at runtime from the brokered credential.
 
 ## Related
 

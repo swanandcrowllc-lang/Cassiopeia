@@ -58,7 +58,7 @@ export default function HelpPage() {
             <CardTitle>Help</CardTitle>
             <CardDescription>
               The slash commands and agents reference is only available in the
-              Maestro desktop app.
+              Cassiopeia desktop app.
             </CardDescription>
           </CardHeader>
         </Card>

@@ -7,7 +7,7 @@
 //
 // The split that makes this work: the LLM supplies the RECIPE (what request to
 // send, what string identifies success), the code supplies the VERDICT. That
-// keeps Maestro's edge — LLM-driven detection finds bespoke authz/business-logic
+// keeps Cassiopeia's edge — LLM-driven detection finds bespoke authz/business-logic
 // bugs no frozen probe library encodes — while making the proof deterministic.
 // Non-deterministic search, deterministic verdict.
 //

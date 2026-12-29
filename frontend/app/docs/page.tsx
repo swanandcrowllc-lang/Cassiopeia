@@ -84,7 +84,7 @@ export default function DocsIndexPage() {
           <CardHeader>
             <CardTitle>Docs</CardTitle>
             <CardDescription>
-              The user guide is only available in the Maestro desktop app.
+              The user guide is only available in the Cassiopeia desktop app.
             </CardDescription>
           </CardHeader>
         </Card>
@@ -101,7 +101,7 @@ export default function DocsIndexPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Documentation</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Walkthroughs and reference for using Maestro day-to-day. Same content shipped with this app version — no internet required.
+            Walkthroughs and reference for using Cassiopeia day-to-day. Same content shipped with this app version — no internet required.
           </p>
         </div>
       </div>

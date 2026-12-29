@@ -8,7 +8,7 @@ body:
         **Before you paste anything:** assessment logs and reports contain target
         hostnames, credentials and findings — deliberately, since reports are written
         for an audience that already has that access. A public issue is not that
-        audience. Redact, or email <security@groovysec.com> instead.
+        audience. Redact, or report it privately as described in SECURITY.md instead.
 
         Two things that are **not** bugs, and are worth ruling out first:
         - Tests reporting `BLOCKED` rather than `PASS` — that is the provenance gate
@@ -18,7 +18,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Maestro version
+      label: Cassiopeia version
       description: Config → About, or the installer filename
       placeholder: "1.12.0"
     validations:
@@ -74,6 +74,6 @@ body:
     attributes:
       label: Relevant log output (scrubbed)
       description: >-
-        macOS `~/Library/Logs/Maestro/maestro.log`, otherwise
+        macOS `~/Library/Logs/Cassiopeia/cassiopeia.log`, otherwise
         `~/.kali-mcp-pentest/logs/`. Trim to the relevant part.
       render: shell

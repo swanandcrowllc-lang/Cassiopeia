@@ -1,5 +1,5 @@
 # =============================================================================
-# Maestro Self-Host — example configuration
+# Cassiopeia Self-Host — example configuration
 # =============================================================================
 #
 #   cp terraform.tfvars.example terraform.tfvars

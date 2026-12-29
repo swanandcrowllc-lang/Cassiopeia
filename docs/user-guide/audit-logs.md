@@ -1,6 +1,6 @@
 # Audit Logs
 
-The Audit Logs page is a searchable, paginated record of who did what, to what, and when across your Maestro workspace.
+The Audit Logs page is a searchable, paginated record of who did what, to what, and when across your Cassiopeia workspace.
 
 > [!NOTE] At a glance
 > - Find it in the **Sidebar → Audit Logs**.
@@ -37,7 +37,7 @@ When any filter is active, a **Clear Filters** button appears to reset everythin
 
 Click any row to expand it. The expanded panel shows the complete `details` payload as formatted JSON — the full record behind the preview.
 
-Maestro also rolls up repeated activity: consecutive same-action, same-resource, same-user `.update` events within a short window collapse into one row with a `×N` badge showing how many were combined. This keeps the log readable without losing the count.
+Cassiopeia also rolls up repeated activity: consecutive same-action, same-resource, same-user `.update` events within a short window collapse into one row with a `×N` badge showing how many were combined. This keeps the log readable without losing the count.
 
 > [!IMPORTANT]
 > The page shows logs that already exist; it does not let you edit or delete them. Use **Refresh** (top-right) to pull the latest entries after recent activity.

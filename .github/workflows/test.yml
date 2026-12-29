@@ -200,7 +200,7 @@ jobs:
 
       - name: Run Tauri unit tests
         working-directory: frontend/src-tauri
-        run: cargo test --bin Maestro --no-fail-fast
+        run: cargo test --bin Cassiopeia --no-fail-fast
 
   # ───────────────────────────────────────────────────────────────────────────
   # mcp-server — vitest

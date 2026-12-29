@@ -1729,7 +1729,7 @@ export class Orchestrator {
   }
 
   /** Post a Slack-compatible {text} payload to the org's notification webhook.
-   *  External URL (not the Maestro backend) → plain fetch. Fire-and-forget. */
+   *  External URL (not the Cassiopeia backend) → plain fetch. Fire-and-forget. */
   private fireWebhook(url: string, f: AgentFinding): void {
     const text = `:rotating_light: New ${String(f.severity).toUpperCase()} DAST finding: *${f.title}* on ${f.target}`;
     fetch(url, {
