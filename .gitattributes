@@ -1,0 +1,4 @@
+# These run inside Linux containers. With CRLF (the default for a Windows
+# checkout) the kernel can't find the interpreter and the container won't start.
+*.sh text eol=lf
+docker/** text=auto eol=lf

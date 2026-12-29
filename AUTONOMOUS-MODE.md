@@ -302,7 +302,7 @@ sqlite3 data/pentest.db "SELECT * FROM findings ORDER BY created_at DESC"
 
 ### Docker Logs
 ```bash
-docker logs kali-pentest -f
+docker logs cassiopeia-pentest -f
 ```
 
 ### Autonomous Runner Logs

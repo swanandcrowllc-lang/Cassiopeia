@@ -62,6 +62,7 @@ import {
   statusConfig,
   formatRelativeTime,
   assessmentTimestamp,
+  assessmentToReopen,
   getDisplayTitle,
 } from '@/lib/assessment-display';
 import { AssessmentTerminalView } from '@/components/terminal/assessment-terminal-view';
@@ -318,16 +319,9 @@ function AssessmentsPageContent() {
     if (selectedAssessmentId) return; // already selected (this run or prior)
     if (loadingAssessments) return; // wait for the list to load
 
-    const list = assessmentsData?.data || [];
-    if (list.length === 0) return; // genuine empty state — let the user click New
-
-    // Pick the most recently updated assessment (list is sorted DESC by
-    // updated_at by the cloud, but be defensive in case ordering changes).
-    const mostRecent = [...list].sort((a, b) => {
-      const ta = new Date(assessmentTimestamp(a) || 0).getTime();
-      const tb = new Date(assessmentTimestamp(b) || 0).getTime();
-      return tb - ta;
-    })[0];
+    // Nothing unfinished — show the empty state; finished ones open on click.
+    const mostRecent = assessmentToReopen(assessmentsData?.data || []);
+    if (!mostRecent) return;
     setSelectedAssessmentId(mostRecent.id);
     window.history.replaceState(null, '', `/assessments?id=${mostRecent.id}`);
   }, [urlId, selectedAssessmentId, loadingAssessments, assessmentsData?.data]);
@@ -849,7 +843,9 @@ function AssessmentsPageContent() {
               </div>
             );
           }
-          // Truly empty state — no assessments yet, no selection.
+          // Nothing selected: no assessments yet, or only finished ones
+          // (those open when clicked, never by themselves).
+          const hasAssessments = (assessmentsData?.data || []).length > 0;
           return (
             <div className="flex-1 flex items-center justify-center p-12">
               <div className="text-center max-w-md space-y-4">
@@ -857,11 +853,13 @@ function AssessmentsPageContent() {
                   <MessageSquare className="h-8 w-8 text-muted-foreground" />
                 </div>
                 <div className="space-y-2">
-                  <h2 className="text-xl font-semibold">No assessments yet</h2>
+                  <h2 className="text-xl font-semibold">
+                    {hasAssessments ? 'No assessment open' : 'No assessments yet'}
+                  </h2>
                   <p className="text-sm text-muted-foreground">
-                    Start a new conversation with the AI agent to drive a
-                    security assessment. Each conversation is automatically
-                    saved and resumes where you left off.
+                    {hasAssessments
+                      ? 'Pick one from the list to view it, or start a new one.'
+                      : 'Start a new conversation with the AI agent to drive a security assessment. Each conversation is automatically saved and resumes where you left off.'}
                   </p>
                 </div>
                 <Button onClick={handleNewAssessment} size="lg" disabled={readOnly}>

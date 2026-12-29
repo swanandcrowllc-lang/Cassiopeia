@@ -49,7 +49,7 @@ where the data lives differs.
 ### Local — everything on this machine
 
 The default. Findings, assessments, reports and projects live in a local SQLite
-database at `~/.pentest/data/pentest.db`.
+database at `~/.pentest/data/cassiopeia.db`.
 
 **No AWS account. No Cognito. No terraform. No sign-in. Nothing to provision.**
 Clone, build, run.
@@ -108,7 +108,7 @@ You also need **Docker** running, plus the toolkit image, which
 `./scripts/build-self-host-toolkit.sh` builds locally (roughly 15 GB).
 
 Some internal names still say `maestro`, including the `MAESTRO_*` environment
-variables, the `maestro-toolkit` image and the `maestro://` sign-in link. They are
+variables and the `maestro://` sign-in link. They are
 kept so existing images, saved credentials and deployments keep working.
 
 ### LLM credentials — bring your own
@@ -193,7 +193,7 @@ Team mode additionally:
 
 # 2. Build the desktop app
 cd frontend && npm ci
-KALI_IMAGE=maestro-toolkit:local \
+KALI_IMAGE=cassiopeia-toolkit:local \
 MAESTRO_DISTRIBUTION=self-host \
   npm run tauri:build -- --config src-tauri/tauri.self-host.conf.json
 

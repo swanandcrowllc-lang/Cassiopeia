@@ -5,8 +5,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.kali
-    container_name: kali-pentest
-    hostname: kali-pentest
+    container_name: cassiopeia-pentest
+    hostname: cassiopeia-pentest
     networks:
       - pentest-net
     ports:

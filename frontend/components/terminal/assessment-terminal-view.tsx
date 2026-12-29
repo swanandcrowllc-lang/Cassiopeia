@@ -22,6 +22,7 @@ import { UnifiedInputBar } from './unified-input-bar';
 import { AssessmentPromptBar } from './assessment-prompt-bar';
 import { AssessmentHeaderBar } from './assessment-header-bar';
 import { AssessmentDetailSidebar } from './assessment-detail-sidebar';
+import { useSessionMode } from '@/lib/hooks/use-session-mode';
 import { Badge } from '@/components/ui/badge';
 import {
   Popover,
@@ -29,6 +30,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import {
+  Loader2,
   Bot,
   Sparkles,
   AlertTriangle,
@@ -69,7 +71,6 @@ export function AssessmentTerminalView({
   // whole time, so expanding it is instant). See terminalExpanded below.
   const [terminalExpanded, setTerminalExpanded] = useState(false);
   const [activeSessionKey, setActiveSessionKey] = useState<string | null>(null);
-  const [sessionMode, setSessionMode] = useState<'loading' | 'live' | 'reattach' | 'transcript'>('loading');
   // Whether a read-only transcript can be turned back into a live session:
   //   'resumable' — Claude's .jsonl is still in the container → reload it.
   //   'lost'      — had a session but the file is gone (e.g. claude-home was
@@ -83,38 +84,8 @@ export function AssessmentTerminalView({
   // Session key: use assessmentId if viewing one, otherwise a default key for the always-on terminal
   const sessionKey = assessmentId || activeSessionKey || '__new__';
 
-  // Determine session mode: live terminal, reattach to running tmux, or read-only transcript.
-  // Sessions can come from either brain — Claude uses `assess-<id>`, Codex uses
-  // `codex-assess-<id>` — so we probe both prefixes. Whichever responds first
-  // is enough to flip into reattach mode; the assessment-terminal-view's
-  // tab-switch logic shows whichever PTY pane the user picks.
-  useEffect(() => {
-    async function determineSessionMode() {
-      if (!assessmentId) {
-        setSessionMode('live');
-        return;
-      }
-
-      // Check if either brain has a running tmux session to reattach to.
-      // checkAssessmentSessionLive on the Tauri side already handles both
-      // prefixes (terminal.rs), so one call covers both.
-      const sessionAlive = await api.terminal
-        .checkAssessmentSessionLive(assessmentId)
-        .catch(() => false);
-      if (sessionAlive) {
-        setSessionMode('reattach');
-        return;
-      }
-
-      // Check assessment status from props
-      if (assessment?.status === 'completed' || assessment?.status === 'failed') {
-        setSessionMode('transcript');
-      } else {
-        setSessionMode('live');
-      }
-    }
-    determineSessionMode();
-  }, [assessmentId, assessment?.status, tmuxPath]);
+  // Live terminal, reattach to a running session, or read-only transcript.
+  const sessionMode = useSessionMode(assessmentId, assessment?.status);
 
   // While showing a read-only transcript, decide whether Resume can actually
   // restore the conversation. A completed assessment carries a pinned session
@@ -178,7 +149,9 @@ export function AssessmentTerminalView({
           const id = tmux.name.replace('assess-', '');
           try {
             const a = await api.assessments.get(id);
-            if (a && a.status !== 'running') {
+            // A completed assessment stays completed even if its session is
+            // still open; only an explicit Resume sets it running again.
+            if (a && a.status !== 'running' && a.status !== 'completed') {
               await api.assessments.update(id, { status: 'running' });
             }
           } catch { /* assessment not found, ignore */ }
@@ -501,7 +474,13 @@ export function AssessmentTerminalView({
           'absolute inset-0 flex flex-col',
           viewMode === 'terminal' && !structuredVisible ? '' : 'pointer-events-none opacity-0'
         )}>
-          {sessionMode === 'transcript' && effectiveAssessmentId ? (
+          {sessionMode === 'loading' ? (
+            // Don't mount TerminalView until we know the assessment is
+            // unfinished: mounting it starts a session.
+            <div className="flex-1 flex items-center justify-center text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin" />
+            </div>
+          ) : sessionMode === 'transcript' && effectiveAssessmentId ? (
             <TranscriptView
               assessmentId={effectiveAssessmentId}
               // 'resumable' → Claude's conversation file is present, reload it.
@@ -524,7 +503,7 @@ export function AssessmentTerminalView({
                     delete (opts as { claude_session_id?: string }).claude_session_id;
                     await api.assessments.updateOptions(effectiveAssessmentId, opts);
                   }
-                  // Flip status back to running. determineSessionMode picks
+                  // Flip status back to running. useSessionMode picks
                   // this up on the next tick, switches sessionMode to 'live',
                   // and terminal-view spawns claude — `--resume <uuid>` when
                   // the file is present (context reloads exactly where it left

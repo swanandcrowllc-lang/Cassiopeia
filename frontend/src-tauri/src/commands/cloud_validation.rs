@@ -23,7 +23,7 @@
 //! cell hits exactly one read-only API call.
 
 use crate::commands::config::CloudAccountScope;
-use crate::docker::DockerManager;
+use crate::docker::{DockerManager, CONTAINER_NAME};
 use crate::error::{AppError, Result};
 use bollard::exec::{CreateExecOptions, StartExecResults};
 use bollard::Docker;
@@ -33,8 +33,6 @@ use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 use tracing::{info, warn};
-
-const CONTAINER_NAME: &str = "kali-pentest";
 
 /// Result returned to the frontend. `ok` is the single source of truth
 /// the Add Account button gates on; everything else is for the UI to

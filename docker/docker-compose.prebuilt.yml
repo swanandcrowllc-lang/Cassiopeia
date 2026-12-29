@@ -14,8 +14,8 @@ services:
   kali:
     image: ${KALI_IMAGE:-ghcr.io/shmalex405/docker-kali:latest}
     pull_policy: missing
-    container_name: kali-pentest
-    hostname: kali-pentest
+    container_name: cassiopeia-pentest
+    hostname: cassiopeia-pentest
     networks:
       - pentest-net
     ports:

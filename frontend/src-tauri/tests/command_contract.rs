@@ -46,6 +46,8 @@ fn extract_commands() -> Vec<Command> {
     let mut out = Vec::new();
     for path in files {
         let Ok(src) = fs::read_to_string(&path) else { continue };
+        // Offsets below assume one-byte newlines; Windows checkouts use CRLF.
+        let src = src.replace("\r\n", "\n");
         let lines: Vec<&str> = src.lines().collect();
         for (i, line) in lines.iter().enumerate() {
             if !line.trim_start().starts_with("#[tauri::command") { continue }

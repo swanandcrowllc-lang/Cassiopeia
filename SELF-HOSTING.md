@@ -41,7 +41,7 @@ you care about.
 assessment.
 
 Findings, assessments, reports and projects live in a local SQLite DB
-(`~/.pentest/data/pentest.db`). No AWS account, no Cognito, no terraform, no
+(`~/.pentest/data/cassiopeia.db`). No AWS account, no Cognito, no terraform, no
 sign-in. Clone, build, run.
 
 ### Team — your own backend, shared
@@ -108,7 +108,7 @@ Three commands, no AWS.
 
 # 2. Build the desktop app
 cd frontend && npm ci
-KALI_IMAGE=maestro-toolkit:local \
+KALI_IMAGE=cassiopeia-toolkit:local \
 MAESTRO_DISTRIBUTION=self-host \
   npm run tauri:build -- --config src-tauri/tauri.self-host.conf.json
 
@@ -182,7 +182,7 @@ definition — `docker/Dockerfile.kali` — is Apache-2.0 and complete, so you b
 the identical image yourself:
 
 ```bash
-./scripts/build-self-host-toolkit.sh          # → maestro-toolkit:local
+./scripts/build-self-host-toolkit.sh          # → cassiopeia-toolkit:local
 ./scripts/build-self-host-toolkit.sh my:tag   # or a tag of your choice
 ```
 
@@ -206,7 +206,7 @@ here.
 ```bash
 cd frontend
 npm ci
-KALI_IMAGE=maestro-toolkit:local \
+KALI_IMAGE=cassiopeia-toolkit:local \
 MAESTRO_DISTRIBUTION=self-host \
   npm run tauri:build -- --config src-tauri/tauri.self-host.conf.json
 ```
@@ -413,7 +413,7 @@ Self-hosted builds have no auto-update. To upgrade:
 ```bash
 git pull
 ./scripts/build-self-host-toolkit.sh              # if docker/ changed
-cd frontend && KALI_IMAGE=maestro-toolkit:local npm run tauri:build -- \
+cd frontend && KALI_IMAGE=cassiopeia-toolkit:local npm run tauri:build -- \
   --config src-tauri/tauri.self-host.conf.json
 ```
 

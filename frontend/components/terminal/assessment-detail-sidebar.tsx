@@ -71,9 +71,10 @@ export function AssessmentDetailSidebar({
     const proceed = window.confirm(
       localMode
         ? 'Mark this assessment as completed?\n\n' +
-            'Cassiopeia will first copy in the latest findings and reports from the assessment engine.'
+            'Cassiopeia will first copy in the latest findings and reports from the assessment engine, then close its terminal session. The conversation is saved, so you can reopen it later.'
         : 'Push all findings from this run to the dashboard and mark the assessment as completed?\n\n' +
-            'This is the manual fallback. If the report agent ran, it should have already done this with the curated finding set.',
+            'This is the manual fallback. If the report agent ran, it should have already done this with the curated finding set.\n\n' +
+            'Its terminal session will then close. The conversation is saved, so you can reopen it later.',
     );
     if (!proceed) return;
     setCompleting(true);
@@ -104,6 +105,22 @@ export function AssessmentDetailSidebar({
         toast.success(`Pushed ${pushed} finding${pushed === 1 ? '' : 's'} to dashboard`, {
           description: 'Assessment marked completed.',
         });
+      }
+      // End the in-container CLI: it runs in tmux, so it outlives the app and
+      // would otherwise sit idle (and keep the live badge lit) indefinitely.
+      // Keep it when a dashboard push partly failed, so the user can still
+      // ask the agent to retry. A failure here must not look like a failed
+      // completion.
+      if (result.mode === 'local' || failed === 0) {
+        try {
+          await api.terminal.killAssessmentSessions(assessment.id);
+          queryClient.setQueryData<string[]>(['live-assessment-sessions'], (prev) =>
+            prev ? prev.filter((id) => id !== assessment.id) : prev,
+          );
+        } catch (err) {
+          console.warn('[assessment] completed, but its terminal session did not close', err);
+        }
+        queryClient.invalidateQueries({ queryKey: ['live-assessment-sessions'] });
       }
       // Refresh dashboard data so the user sees their findings appear.
       queryClient.invalidateQueries({ queryKey: ['assessments'] });

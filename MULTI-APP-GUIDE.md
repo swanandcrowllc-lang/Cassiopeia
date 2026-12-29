@@ -950,7 +950,7 @@ If you encounter issues:
 1. Check `STEPS.md` for setup instructions
 2. Check `TROUBLESHOOTING` section above
 3. Review audit logs: `sqlite3 data/pentest.db "SELECT * FROM audit_logs ORDER BY timestamp DESC LIMIT 20"`
-4. Check Docker logs: `docker logs kali-pentest`
+4. Check Docker logs: `docker logs cassiopeia-pentest`
 
 ---
 

@@ -10,10 +10,10 @@
 # Usage:
 #   ./scripts/build-self-host-toolkit.sh [TAG]
 #
-#   TAG   Image tag to produce. Default: maestro-toolkit:local
+#   TAG   Image tag to produce. Default: cassiopeia-toolkit:local
 #
 # Then build the desktop app pointing at it:
-#   KALI_IMAGE=maestro-toolkit:local MAESTRO_DISTRIBUTION=self-host \
+#   KALI_IMAGE=cassiopeia-toolkit:local MAESTRO_DISTRIBUTION=self-host \
 #     npm run tauri:build -- --config src-tauri/tauri.self-host.conf.json
 #
 # The desktop checks for the image locally before attempting a registry pull, so
@@ -26,7 +26,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-TAG="${1:-maestro-toolkit:local}"
+TAG="${1:-cassiopeia-toolkit:local}"
 
 # ── Preflight ────────────────────────────────────────────────────────────────
 

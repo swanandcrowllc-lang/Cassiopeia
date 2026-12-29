@@ -4,8 +4,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.kali
-    container_name: kali-pentest
-    hostname: kali-pentest
+    container_name: cassiopeia-pentest
+    hostname: cassiopeia-pentest
     ports:
       - "3001:3001"
     volumes:

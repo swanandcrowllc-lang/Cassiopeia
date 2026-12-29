@@ -334,7 +334,7 @@ impl Database {
     }
 
     fn get_db_path() -> Result<PathBuf> {
-        // Priority: 1. DB_PATH env var, 2. config/database.yml, 3. default ~/.pentest/data/pentest.db
+        // Priority: 1. DB_PATH env var, 2. config/database.yml, 3. default ~/.pentest/data/cassiopeia.db
 
         // 1. Check environment variable
         if let Ok(db_path) = std::env::var("DB_PATH") {
@@ -367,8 +367,8 @@ impl Database {
             }
         }
 
-        // 3. Default path: ~/.pentest/data/pentest.db
-        let default_path = Self::expand_path("~/.pentest/data/pentest.db");
+        // 3. Default path: ~/.pentest/data/cassiopeia.db
+        let default_path = Self::expand_path("~/.pentest/data/cassiopeia.db");
         tracing::info!("Using default database path: {:?}", default_path);
         Ok(default_path)
     }

@@ -9,15 +9,15 @@
 # Path resolution order:
 # 1. DB_PATH environment variable (if set)
 # 2. This config file path (if specified)
-# 3. Default: ~/.pentest/data/pentest.db
+# 3. Default: ~/.pentest/data/cassiopeia.db
 
 # Database file path
 # Use ~ for home directory, will be expanded automatically
 # Examples:
-#   - ~/.pentest/data/pentest.db (default, recommended)
+#   - ~/.pentest/data/cassiopeia.db (default, recommended)
 #   - /var/lib/pentest/pentest.db (system-wide)
 #   - ./data/pentest.db (relative to project, for development)
-path: ~/.pentest/data/pentest.db
+path: ~/.pentest/data/cassiopeia.db
 
 # SQLite settings
 sqlite:

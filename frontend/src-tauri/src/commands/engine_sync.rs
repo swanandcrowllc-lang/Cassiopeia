@@ -2,7 +2,7 @@
 //!
 //! The engine (MCP server in the Kali container) keeps its own SQLite DB on a
 //! Docker volume; the desktop is the only process that writes
-//! `~/.pentest/data/pentest.db`. Two writers on one SQLite file across the
+//! `~/.pentest/data/cassiopeia.db`. Two writers on one SQLite file across the
 //! Docker Desktop host/VM file share is unsafe (WAL cannot be used, and
 //! rollback-journal locks are not shared), so instead the desktop pulls the
 //! engine's findings and reports over its HTTP API and upserts them here.

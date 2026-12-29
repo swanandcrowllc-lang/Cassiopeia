@@ -84,7 +84,7 @@ describe('Docker Execution', () => {
       const result = await executeInKali('echo "hello"');
 
       expect(result).toBe('command output');
-      expect(mockGetContainer).toHaveBeenCalledWith('kali-pentest');
+      expect(mockGetContainer).toHaveBeenCalledWith('cassiopeia-pentest');
     });
 
     it('should pass command to bash', async () => {
@@ -246,7 +246,7 @@ describe('Docker Execution', () => {
       const running = await isKaliRunning();
 
       expect(running).toBe(true);
-      expect(mockGetContainer).toHaveBeenCalledWith('kali-pentest');
+      expect(mockGetContainer).toHaveBeenCalledWith('cassiopeia-pentest');
     });
 
     it('should return false when container is stopped', async () => {
@@ -285,7 +285,7 @@ describe('Container Name', () => {
 
     await isKaliRunning();
 
-    // Verify the container name is 'kali-pentest'
-    expect(mockGetContainer).toHaveBeenCalledWith('kali-pentest');
+    // Verify the container name is 'cassiopeia-pentest'
+    expect(mockGetContainer).toHaveBeenCalledWith('cassiopeia-pentest');
   });
 });

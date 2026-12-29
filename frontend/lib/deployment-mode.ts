@@ -3,7 +3,7 @@
 // Cassiopeia runs in one of two shapes:
 //
 //   LOCAL — everything on this machine. Findings, assessments, reports and
-//           projects live in the local SQLite DB (~/.pentest/data/pentest.db),
+//           projects live in the local SQLite DB (~/.pentest/data/cassiopeia.db),
 //           read and written through Tauri commands. No backend, no sign-in,
 //           nothing to provision. Single operator.
 //

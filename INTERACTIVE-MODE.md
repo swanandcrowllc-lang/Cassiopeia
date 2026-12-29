@@ -642,8 +642,8 @@ Claude: The tool execution failed with error: [error message]
 
 **Fix:** Check Kali container is running:
 ```bash
-docker ps | grep kali-pentest
-docker logs kali-pentest
+docker ps | grep cassiopeia-pentest
+docker logs cassiopeia-pentest
 ```
 
 ### Slow Responses

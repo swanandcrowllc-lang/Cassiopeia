@@ -5,7 +5,7 @@
       "args": ["${CLAUDE_PROJECT_DIR}/mcp-server/dist/index.js"],
       "cwd": "${CLAUDE_PROJECT_DIR}/mcp-server",
       "env": {
-        "DOCKER_CONTAINER": "kali-pentest",
+        "DOCKER_CONTAINER": "cassiopeia-pentest",
         "CONFIG_PATH": "${CLAUDE_PROJECT_DIR}/config",
         "SCOPE_CONFIG_PATH": "${CLAUDE_PROJECT_DIR}/config/scope.yml",
         "LOG_PATH": "${CLAUDE_PROJECT_DIR}/logs",

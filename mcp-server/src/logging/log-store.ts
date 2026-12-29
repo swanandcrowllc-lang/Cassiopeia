@@ -8,7 +8,7 @@ let db: Database.Database;
 
 /**
  * Get the shared database path from config or defaults.
- * Priority: 1. DB_PATH env var, 2. config/database.yml, 3. default ~/.pentest/data/pentest.db
+ * Priority: 1. DB_PATH env var, 2. config/database.yml, 3. default ~/.pentest/data/cassiopeia.db
  */
 function getSharedDbPath(): string {
   // 1. Check environment variable first
@@ -31,7 +31,7 @@ function getSharedDbPath(): string {
   }
 
   // 3. Default path
-  return expandPath("~/.pentest/data/pentest.db");
+  return expandPath("~/.pentest/data/cassiopeia.db");
 }
 
 /**

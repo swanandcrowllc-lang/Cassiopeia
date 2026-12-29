@@ -3,7 +3,7 @@
 # Drive Cassiopeia from Claude Code (or any MCP client) — no desktop app required.
 #
 # This gets everything the `.mcp.json` server needs running:
-#   1. the Kali toolkit container (named `kali-pentest`, where tools execute)
+#   1. the Kali toolkit container (named `cassiopeia-pentest`, where tools execute)
 #   2. the host-side MCP server built (`mcp-server/dist`)
 # then prints the two commands that start a Claude Code session wired to it.
 #
@@ -33,16 +33,16 @@ NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
 ok "Docker running, Node $(node --version)"
 
 # ── 1. Kali toolkit container ────────────────────────────────────────────────
-if docker ps --filter "name=^kali-pentest$" --format '{{.Names}}' | grep -q kali-pentest; then
-  ok "kali-pentest container already running"
+if docker ps --filter "name=^cassiopeia-pentest$" --format '{{.Names}}' | grep -q cassiopeia-pentest; then
+  ok "cassiopeia-pentest container already running"
 elif [[ "$BUILD" == "1" ]]; then
   say "Building the Kali toolkit image from source (30–60 min, ~29 GB)…"
   docker compose -f docker/docker-compose.yml up -d --build
-  ok "kali-pentest container up (built from source)"
+  ok "cassiopeia-pentest container up (built from source)"
 else
   say "Starting the Kali toolkit container (pulling the prebuilt image on first run; ~29 GB)…"
   docker compose -f docker/docker-compose.prebuilt.yml up -d
-  ok "kali-pentest container up (prebuilt image)"
+  ok "cassiopeia-pentest container up (prebuilt image)"
 fi
 
 # ── 2. MCP server ────────────────────────────────────────────────────────────

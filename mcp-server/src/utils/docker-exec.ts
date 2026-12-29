@@ -4,7 +4,7 @@ import { exec as cpExec } from "child_process";
 import { recordToolExecution } from "../logging/tool-provenance";
 import { screenCommand } from "./destructive-guard";
 
-const CONTAINER_NAME = "kali-pentest";
+const CONTAINER_NAME = process.env.DOCKER_CONTAINER || "cassiopeia-pentest";
 
 /** Rich result of a container command: stdout, stderr, and the real exit code. */
 export interface ExecResult {

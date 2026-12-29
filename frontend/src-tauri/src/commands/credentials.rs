@@ -389,7 +389,7 @@ async fn check_oauth_in_container() -> bool {
 
     let exec = match docker
         .create_exec(
-            "kali-pentest",
+            crate::docker::CONTAINER_NAME,
             CreateExecOptions::<&str> {
                 attach_stdout: Some(true),
                 attach_stderr: Some(false),

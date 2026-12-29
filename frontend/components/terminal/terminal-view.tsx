@@ -457,7 +457,7 @@ export function TerminalView({
       // launching claude so claude's discovery walk picks up the project's
       // `.claude/agents/` and `.claude/commands/` (slash commands). Default
       // container WORKDIR `/opt/pentest` has no `.claude/`.
-      const containerName = 'kali-pentest';
+      const containerName = 'cassiopeia-pentest';
       // Resolve absolute docker path — macOS GUI apps don't inherit the
       // user's PATH, so the bare command "docker" silently fails to spawn
       // and the pane stays blank.
@@ -693,7 +693,13 @@ export function TerminalView({
         } catch { /* ignore capture errors */ }
       }
 
-      updateSessionStatus(sessionKey, 'detached');
+      // The pane can close while the tmux session keeps running (navigation,
+      // app close), or because the session itself ended (assessment completed,
+      // /exit). Only the first is 'detached'.
+      const stillLive = assessmentId
+        ? await api.terminal.checkAssessmentSessionLive(assessmentId).catch(() => true)
+        : false;
+      updateSessionStatus(sessionKey, stillLive ? 'detached' : 'exited');
     });
 
     // Handle resize

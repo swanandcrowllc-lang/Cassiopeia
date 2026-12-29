@@ -546,7 +546,7 @@ export function StartupGate({ children }: { children: ReactNode }) {
     //
     // Which fix depends on where the image is supposed to come from, and the
     // configured tag tells us: a tag with no registry host in it (no "/", e.g.
-    // "maestro-toolkit:local") cannot be pulled by anyone and must have been
+    // "cassiopeia-toolkit:local") cannot be pulled by anyone and must have been
     // built locally. A tag that names a repository ("ghcr.io/owner/img:tag") is
     // pullable, so the user just needs to fetch it.
     //
@@ -604,7 +604,7 @@ export function StartupGate({ children }: { children: ReactNode }) {
       // Self-hosted installs are excluded: their image is built locally from
       // docker/Dockerfile.kali (see scripts/build-self-host-toolkit.sh), not
       // pulled from a registry. Forcing a pull on version change would try to
-      // fetch a local-only tag like `maestro-toolkit:local`, fail, and fall
+      // fetch a local-only tag like `cassiopeia-toolkit:local`, fail, and fall
       // through to a 30-60 minute rebuild on every desktop upgrade. The
       // operator owns the image lifecycle in that arrangement.
       if (!selfHosted && imageExists && lastPulledVersion !== currentDesktopVersion) {

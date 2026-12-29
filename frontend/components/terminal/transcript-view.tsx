@@ -20,7 +20,7 @@ interface TranscriptViewProps {
   resumeContext?: 'unknown' | 'resumable' | 'lost' | 'none';
   /** Triggered by the Resume / Start-fresh button. Parent
    *  (assessment-terminal-view) flips assessment.status to 'running', which
-   *  cascades through determineSessionMode → live PTY spawn. `fresh` is true
+   *  cascades through useSessionMode → live PTY spawn. `fresh` is true
    *  for a start-fresh (drops the stale session id), false to resume. */
   onResume?: (fresh: boolean) => void | Promise<void>;
 }

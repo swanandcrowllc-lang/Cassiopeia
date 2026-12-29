@@ -28,7 +28,7 @@ From the repo root, after `git clone`:
 ./scripts/claude-code-quickstart.sh
 ```
 
-That pulls the prebuilt Kali toolkit image, starts the `kali-pentest` container,
+That pulls the prebuilt Kali toolkit image, starts the `cassiopeia-pentest` container,
 builds the MCP server, and prints the two commands below. (Pass `--build` to build
 the image from `docker/Dockerfile.kali` yourself instead of pulling it.)
 
@@ -68,13 +68,13 @@ claude
 "kali-pentest": {
   "command": "node",
   "args": ["${CLAUDE_PROJECT_DIR}/mcp-server/dist/index.js"],
-  "env": { "DOCKER_CONTAINER": "kali-pentest", ... }
+  "env": { "DOCKER_CONTAINER": "cassiopeia-pentest", ... }
 }
 ```
 
-The MCP server runs on your host and `docker exec`s into the `kali-pentest`
+The MCP server runs on your host and `docker exec`s into the `cassiopeia-pentest`
 container for every tool call — so the container name must be exactly
-`kali-pentest`, and `CLAUDE_PROJECT_DIR` must be exported before `claude` starts,
+`cassiopeia-pentest`, and `CLAUDE_PROJECT_DIR` must be exported before `claude` starts,
 or the server fails to connect (`CONNECTION_CLOSED` / `MODULE_NOT_FOUND`).
 
 ---
@@ -102,7 +102,7 @@ or the server fails to connect (`CONNECTION_CLOSED` / `MODULE_NOT_FOUND`).
   definitions to replace them.
 
 - **Data lives locally.** Findings, assessments and reports go to a local SQLite
-  DB at `~/.pentest/data/pentest.db`. No AWS, no sign-in, nothing to provision.
+  DB at `~/.pentest/data/cassiopeia.db`. No AWS, no sign-in, nothing to provision.
 
 ---
 
@@ -111,7 +111,7 @@ or the server fails to connect (`CONNECTION_CLOSED` / `MODULE_NOT_FOUND`).
 | Symptom | Cause / fix |
 |---|---|
 | Claude Code shows no `kali-pentest` tools | `CLAUDE_PROJECT_DIR` not exported before `claude`, or not launched from the repo root. Export it and relaunch. |
-| `kali-pentest` tools error on every call | Container not running: `docker ps` should list `kali-pentest`. Re-run the quickstart. |
+| `kali-pentest` tools error on every call | Container not running: `docker ps` should list `cassiopeia-pentest`. Re-run the quickstart. |
 | MCP build fails | Node < 20, or `mcp-server` deps not installed — `cd mcp-server && npm ci && npm run build`. |
 | Agents decline mid-assessment | Cyber Verification Program (above). Check the agent transcript to tell a model refusal from a tool failure. |
 

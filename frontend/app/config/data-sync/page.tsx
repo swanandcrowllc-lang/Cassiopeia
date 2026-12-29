@@ -206,7 +206,7 @@ export default function DataSyncPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-xs text-muted-foreground">
-              Stored at <code className="text-[11px]">~/.pentest/data/pentest.db</code>
+              Stored at <code className="text-[11px]">~/.pentest/data/cassiopeia.db</code>
             </p>
             {!isLocal && (
               <Button

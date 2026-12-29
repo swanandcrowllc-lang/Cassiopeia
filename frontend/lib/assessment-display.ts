@@ -55,6 +55,15 @@ export function assessmentTimestamp(a: Assessment): string | undefined {
   return a.updated_at || a.created_at || a.started_at || a.completed_at || undefined;
 }
 
+/** The assessment to open when the user lands on the page without choosing
+ *  one: the most recently updated that isn't finished. */
+export function assessmentToReopen(list: Assessment[]): Assessment | undefined {
+  const time = (a: Assessment) => new Date(assessmentTimestamp(a) || 0).getTime();
+  return list
+    .filter((a) => !['completed', 'failed', 'cancelled'].includes(a.status))
+    .sort((a, b) => time(b) - time(a))[0];
+}
+
 /** Display-name map for assessment types — surfaced in titles. */
 export const ASSESSMENT_TYPE_LABELS: Record<string, string> = {
   full: 'Full Assessment',

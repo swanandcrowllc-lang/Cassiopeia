@@ -85,7 +85,7 @@ This will:
 
 **Verify it's running:**
 ```bash
-docker ps | grep kali-pentest
+docker ps | grep cassiopeia-pentest
 ```
 
 ### Step 5: Install MCP Server Dependencies
@@ -217,14 +217,14 @@ npm start
 
 Check Kali is running:
 ```bash
-docker exec kali-pentest nmap --version
+docker exec cassiopeia-pentest nmap --version
 ```
 
 Check scanning tools:
 ```bash
-docker exec kali-pentest semgrep --version
-docker exec kali-pentest bandit --version
-docker exec kali-pentest gitleaks version
+docker exec cassiopeia-pentest semgrep --version
+docker exec cassiopeia-pentest bandit --version
+docker exec cassiopeia-pentest gitleaks version
 ```
 
 Check MCP server is responding:
@@ -513,7 +513,7 @@ curl -X POST http://localhost:5678/webhook/cycode-import \
 docker info
 
 # Check logs
-docker logs kali-pentest
+docker logs cassiopeia-pentest
 
 # Rebuild if needed
 docker-compose down
@@ -550,13 +550,13 @@ If you see "SCOPE VIOLATION" errors:
 ### Code Scanning Issues
 ```bash
 # Verify scanners are installed
-docker exec kali-pentest semgrep --version
-docker exec kali-pentest bandit --version
-docker exec kali-pentest gitleaks version
-docker exec kali-pentest grype version
+docker exec cassiopeia-pentest semgrep --version
+docker exec cassiopeia-pentest bandit --version
+docker exec cassiopeia-pentest gitleaks version
+docker exec cassiopeia-pentest grype version
 
 # Check repo is mounted
-docker exec kali-pentest ls /mnt/host-home
+docker exec cassiopeia-pentest ls /mnt/host-home
 
 # Rebuild container if tools missing
 cd docker
@@ -572,11 +572,11 @@ docker-compose down
 docker-compose up -d --build
 
 # Or install manually
-docker exec kali-pentest apt-get update
-docker exec kali-pentest apt-get install -y <tool-name>
+docker exec cassiopeia-pentest apt-get update
+docker exec cassiopeia-pentest apt-get install -y <tool-name>
 
 # For Python tools
-docker exec kali-pentest pip3 install --break-system-packages <tool-name>
+docker exec cassiopeia-pentest pip3 install --break-system-packages <tool-name>
 ```
 
 ### Slow Scans
@@ -627,7 +627,7 @@ cd mcp-server && npm start
 cd ~/Desktop/kali-mcp-pentest && claude
 
 # Check Kali tools
-docker exec kali-pentest <tool> --version
+docker exec cassiopeia-pentest <tool> --version
 
 # View audit logs
 sqlite3 data/pentest.db "SELECT * FROM audit_logs ORDER BY timestamp DESC LIMIT 10"
@@ -636,7 +636,7 @@ sqlite3 data/pentest.db "SELECT * FROM audit_logs ORDER BY timestamp DESC LIMIT 
 sqlite3 data/pentest.db "SELECT * FROM findings ORDER BY severity DESC"
 
 # Check mounted repos
-docker exec kali-pentest ls -la /mnt/host-home
+docker exec cassiopeia-pentest ls -la /mnt/host-home
 ```
 
 ### Safety Reminders

@@ -31,7 +31,7 @@ use crate::process_ext::NoWindow;
 /// to the local tag at build time:
 ///
 /// ```text
-/// KALI_IMAGE=maestro-toolkit:local npm run tauri:build -- \
+/// KALI_IMAGE=cassiopeia-toolkit:local npm run tauri:build -- \
 ///   --config src-tauri/tauri.self-host.conf.json
 /// ```
 ///
@@ -103,11 +103,14 @@ fn is_valid_image_ref(s: &str) -> bool {
         && !s.starts_with(['-', '/', ':', '.'])
 }
 
-const CONTAINER_NAME: &str = "kali-pentest";
+/// Cassiopeia's own container. Maestro uses `kali-pentest`, so the two installs
+/// never recreate or remove each other's container. Both publish the engine on
+/// host port 3001, so only one can run at a time.
+pub const CONTAINER_NAME: &str = "cassiopeia-pentest";
 
 /// Docker named volume holding the engine's own SQLite DB (mounted at
 /// /root/.pentest). Never a host bind — see the comment where it is mounted.
-const ENGINE_DATA_VOLUME: &str = "maestro-engine-data";
+const ENGINE_DATA_VOLUME: &str = "cassiopeia-engine-data";
 
 /// Keeps Claude Code's `.claude.json` inside the persistent /root/.claude bind.
 const CLAUDE_CONFIG_DIR_ENV: &str = "CLAUDE_CONFIG_DIR=/root/.claude";
@@ -283,6 +286,27 @@ impl DockerManager {
             .bounded("inspect the container", self.container_needs_recreate())
             .await?
         {
+            // Never replace a container that has a live assessment in it. The
+            // sessions run in tmux inside the container, so they survive the
+            // app crashing or being closed — but not a recreate when it is
+            // reopened. The change is applied on the next start with no live
+            // session, or straight away after an explicit Stop + Start.
+            if self
+                .bounded("check for live assessments", async {
+                    Ok(self.has_live_assessment().await)
+                })
+                .await
+                .unwrap_or(false)
+            {
+                warn!(
+                    "Container setup changed, but an assessment session is live — keeping the \
+                     current container. Stop and start it to apply the change."
+                );
+                return self
+                    .bounded("read container status", self.get_container_status())
+                    .await;
+            }
+
             // OBTAIN-BEFORE-TEARDOWN (enterprise invariant: always up).
             // Drift can mean the pinned image changed (a Cassiopeia upgrade
             // pins a new :v{version} tag). NEVER remove a working container
@@ -468,7 +492,7 @@ impl DockerManager {
         let codex_home = config_dir.join("codex-home");
         std::fs::create_dir_all(&codex_home)?;
         // MCP server SQLite DB (assessment_checkpoints, findings, audit logs)
-        // lives at /root/.pentest/data/pentest.db inside the container. Without
+        // lives at /root/.pentest/data/cassiopeia.db inside the container. Without
         // persistence it sits in the container writable layer and is destroyed
         // whenever the drift detector recreates the container.
         //
@@ -485,7 +509,7 @@ impl DockerManager {
         // storage inside the VM, where WAL and locking work normally and every
         // process in the container shares it safely — and it survives
         // container recreates. The desktop is the only writer of
-        // `~/.pentest/data/pentest.db` and copies engine results in over the
+        // `~/.pentest/data/cassiopeia.db` and copies engine results in over the
         // engine's HTTP API (see commands/engine_sync.rs).
 
         // Filesystem scope — Tier 1 (v0.1.49):
@@ -1718,6 +1742,23 @@ echo "MCP server started (PID: $!)"
         Ok((blocked, rule_count))
     }
 
+    /// True when an assessment's tmux session is running in the container. A
+    /// stopped or missing container has none.
+    async fn has_live_assessment(&self) -> bool {
+        self.exec_command(vec!["tmux", "ls", "-F", "#{session_name}"])
+            .await
+            .map(|out| Self::lists_assessment(&out))
+            .unwrap_or(false)
+    }
+
+    /// Whether `tmux ls` output names an assessment session (either brain).
+    fn lists_assessment(tmux_ls: &str) -> bool {
+        tmux_ls
+            .lines()
+            .map(str::trim)
+            .any(|s| s.starts_with("assess-") || s.starts_with("codex-assess-"))
+    }
+
     /// Execute a command in the running container
     pub async fn exec_command(&self, command: Vec<&str>) -> Result<String> {
         use bollard::exec::{CreateExecOptions, StartExecResults};
@@ -2019,6 +2060,17 @@ mod tests {
     }
 
     #[test]
+    fn live_assessments_are_recognised_from_tmux_ls() {
+        assert!(DockerManager::lists_assessment("assess-5f3ae8d3\n"));
+        assert!(DockerManager::lists_assessment("scratch\r\ncodex-assess-1\r\n"));
+        assert!(!DockerManager::lists_assessment("scratch\n"));
+        assert!(!DockerManager::lists_assessment(
+            "no server running on /tmp/tmux-0/default"
+        ));
+        assert!(!DockerManager::lists_assessment(""));
+    }
+
+    #[test]
     fn only_registry_repos_are_pruned() {
         assert!(DockerManager::is_registry_repo("ghcr.io/shmalex405/docker-kali"));
         // A locally built toolkit: its `:previous` / `:backup` tags are the
@@ -2040,18 +2092,18 @@ mod tests {
         assert_eq!(super::resolve_kali_image(None, None, def), (def.to_string(), None));
         // File override (comments and blank lines skipped).
         assert_eq!(
-            super::resolve_kali_image(None, Some("# my image\n\nmaestro-toolkit:local\n"), def).0,
-            "maestro-toolkit:local"
+            super::resolve_kali_image(None, Some("# my image\n\ncassiopeia-toolkit:local\n"), def).0,
+            "cassiopeia-toolkit:local"
         );
         // Env beats file.
         assert_eq!(
-            super::resolve_kali_image(Some("maestro-toolkit:dev"), Some("maestro-toolkit:local"), def).0,
+            super::resolve_kali_image(Some("maestro-toolkit:dev"), Some("cassiopeia-toolkit:local"), def).0,
             "maestro-toolkit:dev"
         );
         // Malformed values are ignored, falling through to the next source.
         assert_eq!(
-            super::resolve_kali_image(Some("bad image; rm -rf /"), Some("maestro-toolkit:local"), def).0,
-            "maestro-toolkit:local"
+            super::resolve_kali_image(Some("bad image; rm -rf /"), Some("cassiopeia-toolkit:local"), def).0,
+            "cassiopeia-toolkit:local"
         );
         assert_eq!(super::resolve_kali_image(Some("  "), None, def).0, def);
     }

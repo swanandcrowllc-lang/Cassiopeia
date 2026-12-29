@@ -193,7 +193,7 @@ output "next_steps" {
     3. Build the toolkit image and the desktop app (application repo):
 
          ./scripts/build-self-host-toolkit.sh
-         cd frontend && KALI_IMAGE=maestro-toolkit:local npm run tauri:build -- \
+         cd frontend && KALI_IMAGE=cassiopeia-toolkit:local npm run tauri:build -- \
            --config src-tauri/tauri.self-host.conf.json
 
     4. Sign in as ${var.admin_email != "" ? var.admin_email : "the user you create with add_user_command"}.
