@@ -100,7 +100,7 @@ Team mode additionally:
 
 ## Local mode: the short path
 
-Three commands, no AWS.
+Four steps, no AWS.
 
 ```bash
 # 1. Build the toolkit image (30-60 min, ~15 GB) — see step 2 below for detail
@@ -112,8 +112,16 @@ KALI_IMAGE=cassiopeia-toolkit:local \
 MAESTRO_DISTRIBUTION=self-host \
   npm run tauri:build -- --config src-tauri/tauri.self-host.conf.json
 
-# 3. Run it. It comes up in local mode with no further configuration.
+# 3. Copy the assessment files into place, so /assess works in the installed app
+cd .. && node scripts/setup-workspace.mjs
+
+# 4. Run it. It comes up in local mode with no further configuration.
 ```
+
+Step 3 exists because the installer leaves out the agent prompts, skills and
+assessment config (some are [commercially licensed](#commercially-licensed-files)).
+The script copies them from your checkout to `~/Documents/cassiopeia-workspace`
+and points the app there. Run it again after updating your checkout.
 
 `MAESTRO_DISTRIBUTION=self-host` is what makes local the default: with it set and
 no config file present, the app skips discovery and sign-in entirely and stores

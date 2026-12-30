@@ -145,6 +145,42 @@ describe('frontend ↔ Tauri bridge', () => {
     }
   });
 
+  it('passes argument names in the style each command expects', () => {
+    // Tauri exposes `assessment_id` as `assessmentId`. A snake_case name is
+    // rejected (or, for an optional argument, silently dropped). Keys inside a
+    // nested object are the command's own data and may be snake_case.
+    // Commands declared with rename_all = "snake_case" want the opposite.
+    const commandsDir = path.join(REPO_ROOT, 'src-tauri/src/commands');
+    const snakeCase = new Set<string>();
+    for (const file of readdirSync(commandsDir).filter((f) => f.endsWith('.rs'))) {
+      const rust = readFileSync(path.join(commandsDir, file), 'utf-8');
+      for (const m of rust.matchAll(/command\(rename_all = "snake_case"\)\]\s*(?:#\[[^\]]*\]\s*)*pub (?:async )?fn (\w+)/g)) {
+        snakeCase.add(m[1]);
+      }
+    }
+    expect(snakeCase.size).toBeGreaterThan(0);
+
+    const bad: string[] = [];
+    for (const file of walkSrcDirs(['lib', 'components', 'app', 'hooks'].map((d) => path.join(REPO_ROOT, d)))) {
+      const text = readFileSync(file, 'utf-8');
+      for (const m of text.matchAll(/\binvoke\s*(?:<[^()]*?>)?\(\s*['"](\w+)['"]\s*,\s*\{/g)) {
+        let depth = 1;
+        let topLevel = '';
+        for (let i = m.index + m[0].length; i < text.length && depth > 0; i++) {
+          if ('})]'.includes(text[i])) depth--;
+          if (depth === 1) topLevel += text[i];
+          if ('{(['.includes(text[i])) depth++;
+        }
+        for (const part of topLevel.replace(/\/\/[^\n]*/g, '').split(',')) {
+          const key = part.trim().match(/^\w+/)?.[0];
+          const wrong = snakeCase.has(m[1]) ? /[A-Z]/ : /_/;
+          if (key && wrong.test(key)) bad.push(`${m[1]}: ${key} (${path.relative(REPO_ROOT, file)})`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('every command in `KNOWN_DEAD_WRAPPERS` is still actually missing', () => {
     // Keeps the allowlist honest: if someone implements one of the missing
     // commands, the allowlist entry must be removed so we don't permanently

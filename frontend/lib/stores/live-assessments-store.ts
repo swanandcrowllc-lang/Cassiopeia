@@ -25,7 +25,11 @@ interface LiveAssessmentsStore {
   /** Master collapse for the whole popup. When true the stack of cards
    *  is hidden behind the header pill (still mounted, still polling). */
   masterCollapsed: boolean;
+  /** The assessment open on screen. Its card is hidden: the page already
+   *  shows it, and the card would cover its terminal. */
+  viewingId: string | null;
 
+  setViewing: (id: string | null) => void;
   register: (id: string, name: string) => void;
   setName: (id: string, name: string) => void;
   setCounts: (id: string, counts: LiveSeverityCounts) => void;
@@ -47,6 +51,9 @@ const emptyCounts = (): LiveSeverityCounts => ({
 export const useLiveAssessmentsStore = create<LiveAssessmentsStore>((set) => ({
   byId: new Map(),
   masterCollapsed: false,
+  viewingId: null,
+
+  setViewing: (id) => set({ viewingId: id }),
 
   register: (id, name) =>
     set((state) => {

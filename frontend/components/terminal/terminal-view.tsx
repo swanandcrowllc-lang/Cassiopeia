@@ -14,6 +14,9 @@ import { toast } from 'sonner';
 import type { Assessment } from '@/lib/types';
 import '@xterm/xterm/css/xterm.css';
 import { installTerminalCopy, openTerminalLink } from './terminal-clipboard';
+import { createSplitLinkProvider } from './terminal-links';
+import { NARROW_OUTPUT_PROMPT, TMUX_MOUSE_SETUP, tmuxAttach } from './tmux-setup';
+import { applyTmuxCharacterWidths } from './terminal-unicode';
 
 // Cache the container's claude-auth-in-container check so subsequent
 // TerminalView mounts (e.g. after the v0.1.60 key={…} remount that
@@ -259,8 +262,13 @@ export function TerminalView({
       },
       allowTransparency: false,
       scrollback: 10000,
-      convertEol: true,
+      // Never set convertEol here. tmux sends a bare line feed to move down one
+      // row in the same column; convertEol also returns to column 1, which
+      // shifted text left and stranded letters at the edge.
+      allowProposedApi: true, // needed by applyTmuxCharacterWidths
     });
+
+    await applyTmuxCharacterWidths(term);
 
     // Add addons
     const fitAddon = new FitAddon();
@@ -268,6 +276,8 @@ export function TerminalView({
     const searchAddon = new SearchAddon();
     const serializeAddon = new SerializeAddon();
     term.loadAddon(fitAddon);
+    // Before the addon, which only sees the first row of a split URL.
+    term.registerLinkProvider(createSplitLinkProvider(term, openTerminalLink));
     term.loadAddon(webLinksAddon);
     term.loadAddon(searchAddon);
     term.loadAddon(serializeAddon);
@@ -492,14 +502,14 @@ export function TerminalView({
       // if they continue anyway, tell claude not to improvise.
       // NOTE: no single quotes in here — shellCmd is wrapped in '...' below.
       const mcpPreflight = useExec
-        ? 'set --; ' +
+        ? `set -- --append-system-prompt "${NARROW_OUTPUT_PROMPT}"; ` +
           'if ! node /opt/pentest/mcp-server/dist/preflight.js /root/.claude/maestro-mcp.json; then ' +
           'printf "\\n\\033[1;31mCassiopeia security tools (MCP server) failed to start.\\033[0m\\n' +
           'Claude would run without them: no scope checks and no findings recorded.\\n' +
           'Press Enter to start Claude anyway, or close this tab.\\n"; read -r _; ' +
           'set -- --append-system-prompt "Cassiopeia MCP tools failed to load in this session. ' +
           'Do not run security or scanning tools directly through the shell. ' +
-          'Tell the user the Cassiopeia MCP server is not connected and stop."; ' +
+          `Tell the user the Cassiopeia MCP server is not connected and stop. ${NARROW_OUTPUT_PROMPT}"; ` +
           'fi; '
         : '';
       const shellCmd = `unset CLAUDECODE; cd ${JSON.stringify(projectDir)} && ${restoreClaudeJson}; ${mcpPreflight}${useExec ? 'exec ' : ''}${rawCommand}${useExec ? ' "$@"' : ''}`;
@@ -549,8 +559,8 @@ export function TerminalView({
           `tmux set -g history-limit 50000 2>/dev/null; ` +
           `tmux has-session -t ${tmuxSessionName} 2>/dev/null || ` +
           `tmux new-session -d -s ${tmuxSessionName} '${shellCmd}'; ` +
-          `tmux set -g mouse on 2>/dev/null; ` +
-          `exec tmux attach -t ${tmuxSessionName}`;
+          TMUX_MOUSE_SETUP +
+          tmuxAttach(tmuxSessionName);
         pty = await tauriPty.spawn(
           program,
           [

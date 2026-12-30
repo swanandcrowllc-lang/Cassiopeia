@@ -780,13 +780,87 @@ pub async fn open_docker_desktop() -> Result<()> {
 
     #[cfg(target_os = "windows")]
     {
-        let _ = std::process::Command::new("cmd").no_window()
-            .args(["/C", "start", "", "Docker Desktop"])
-            .spawn()
-            .map_err(|e| AppError::Config(format!("Failed to open Docker Desktop: {}", e)))?;
+        launch_docker_desktop_windows()?;
     }
 
     Ok(())
+}
+
+/// Start Docker Desktop by its full path. `start "Docker Desktop"` can't find
+/// it: the installer registers neither an App Path nor a PATH entry for the
+/// GUI, and `cmd` still exits happily, so the failure was invisible.
+#[cfg(target_os = "windows")]
+fn launch_docker_desktop_windows() -> Result<()> {
+    let candidates = docker_desktop_candidates(
+        resolve_docker_binary_opt().as_deref(),
+        std::env::var("ProgramFiles").ok().as_deref(),
+        std::env::var("LOCALAPPDATA").ok().as_deref(),
+    );
+    let exe = candidates.iter().find(|p| p.is_file()).ok_or_else(|| {
+        AppError::Config(
+            "Couldn't find Docker Desktop. Open it from the Start menu; Cassiopeia continues \
+             once it is running."
+                .to_string(),
+        )
+    })?;
+    std::process::Command::new(exe)
+        .no_window()
+        .spawn()
+        .map_err(|e| AppError::Config(format!("Failed to open Docker Desktop: {}", e)))?;
+    Ok(())
+}
+
+/// Where `Docker Desktop.exe` may be: next to the CLI we resolved
+/// (`<root>\resources\bin\docker.exe`), then the all-users and per-user
+/// install folders.
+#[cfg(target_os = "windows")]
+fn docker_desktop_candidates(
+    docker_cli: Option<&str>,
+    program_files: Option<&str>,
+    local_app_data: Option<&str>,
+) -> Vec<std::path::PathBuf> {
+    use std::path::Path;
+    const EXE: &str = "Docker Desktop.exe";
+    let mut out = Vec::new();
+    if let Some(root) = docker_cli.and_then(|p| Path::new(p).ancestors().nth(3)) {
+        out.push(root.join(EXE));
+    }
+    if let Some(dir) = program_files {
+        out.push(Path::new(dir).join("Docker").join("Docker").join(EXE));
+    }
+    if let Some(dir) = local_app_data {
+        out.push(Path::new(dir).join("Programs").join("DockerDesktop").join(EXE));
+    }
+    out
+}
+
+#[cfg(all(test, target_os = "windows"))]
+mod docker_desktop_path_tests {
+    use super::docker_desktop_candidates;
+    use std::path::PathBuf;
+
+    #[test]
+    fn looks_beside_the_cli_then_in_the_install_folders() {
+        let got = docker_desktop_candidates(
+            Some(r"D:\Apps\Docker\resources\bin\docker.exe"),
+            Some(r"C:\Program Files"),
+            Some(r"C:\Users\me\AppData\Local"),
+        );
+        assert_eq!(
+            got,
+            vec![
+                PathBuf::from(r"D:\Apps\Docker\Docker Desktop.exe"),
+                PathBuf::from(r"C:\Program Files\Docker\Docker\Docker Desktop.exe"),
+                PathBuf::from(r"C:\Users\me\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe"),
+            ]
+        );
+    }
+
+    #[test]
+    fn copes_with_nothing_known() {
+        assert!(docker_desktop_candidates(None, None, None).is_empty());
+        assert!(docker_desktop_candidates(Some("docker.exe"), None, None).is_empty());
+    }
 }
 
 /// Result of diagnosing Docker's local state. Returned by
@@ -954,10 +1028,7 @@ pub async fn restart_docker_desktop() -> Result<()> {
         let _ = std::process::Command::new("taskkill").no_window()
             .args(["/F", "/IM", "Docker Desktop.exe"])
             .output();
-        std::process::Command::new("cmd").no_window()
-            .args(["/C", "start", "", "Docker Desktop"])
-            .spawn()
-            .map_err(|e| AppError::Config(format!("Failed to relaunch Docker Desktop: {}", e)))?;
+        launch_docker_desktop_windows()?;
     }
 
     Ok(())

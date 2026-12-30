@@ -4133,16 +4133,16 @@ file_path, line_start, line_end, code_snippet, cwe,
         Ok(())
     }
 
+    /// Leaves `updated_at` alone: the assessment list is grouped by it, and
+    /// filing an old assessment under a project shouldn't move it to "Today".
     pub fn assign_assessment_to_project(&self, assessment_id: &str, project_id: Option<&str>) -> Result<()> {
-        let now = Utc::now().to_rfc3339();
-
         self.conn.execute(
             r#"
             UPDATE assessments
-            SET project_id = ?2, updated_at = ?3
+            SET project_id = ?2
             WHERE id = ?1
             "#,
-            params![assessment_id, project_id, now],
+            params![assessment_id, project_id],
         ).map_err(|e| AppError::Database(e))?;
 
         Ok(())
@@ -4414,6 +4414,22 @@ mod tests {
         // new() runs initialize_schema() itself, which includes the parity
         // migration — so opening the file is all the setup a test needs.
         (guard, Database::new().expect("open temp db"))
+    }
+
+    #[test]
+    fn assigning_a_project_saves_it_and_keeps_the_date() {
+        let (_g, db) = temp_db("assign-project");
+        let project = db.create_project("P", None).unwrap();
+        let a = db.create_assessment("A", "web_app", &[], None).unwrap();
+
+        db.assign_assessment_to_project(&a.id, Some(&project.id)).unwrap();
+        let saved = db.get_assessment(&a.id).unwrap().unwrap();
+        assert_eq!(saved.project_id.as_deref(), Some(project.id.as_str()));
+        assert_eq!(saved.updated_at, a.updated_at);
+        assert_eq!(db.get_project(&project.id).unwrap().unwrap().assessment_count, 1);
+
+        db.assign_assessment_to_project(&a.id, None).unwrap();
+        assert_eq!(db.get_assessment(&a.id).unwrap().unwrap().project_id, None);
     }
 
     fn minimal(title: &str) -> Finding {

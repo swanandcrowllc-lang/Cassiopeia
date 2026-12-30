@@ -32,6 +32,9 @@ pub struct CreateAssessmentData {
     pub targets: Vec<String>,
     /// Optional name (auto-generated if not provided)
     pub name: Option<String>,
+    /// Project chosen in the New Assessment form
+    #[serde(default)]
+    pub project_id: Option<String>,
     /// Repository paths for code scanning
     #[serde(default)]
     pub repo_paths: Option<Vec<String>>,
@@ -133,12 +136,17 @@ pub async fn create_assessment(
         }
     }
 
-    let assessment = db.create_assessment(
+    let mut assessment = db.create_assessment(
         &name,
         &data.assessment_type,
         &data.targets,
         Some(options),
     )?;
+
+    if let Some(project_id) = data.project_id {
+        db.assign_assessment_to_project(&assessment.id, Some(&project_id))?;
+        assessment.project_id = Some(project_id);
+    }
 
     // Only start the assessment if explicitly requested
     if data.start {

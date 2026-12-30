@@ -93,6 +93,8 @@ type StartupState =
  *  knows the wait is normal. */
 const DOCKER_WAIT_TIMEOUT_MS = 120_000;
 const DOCKER_WAIT_HINT_AFTER_MS = 30_000;
+/** How often to look again while the gate says Docker isn't available. */
+const DOCKER_RECHECK_MS = 3_000;
 
 /** Renders a "still waiting…" hint after 30s of waiting on the Docker
  *  daemon, so users on first-launch / cold-boot don't think the gate is
@@ -860,6 +862,32 @@ export function StartupGate({ children }: { children: ReactNode }) {
     );
   }, [runStartup, handleError]);
 
+  // Docker can also be started outside this screen (Start menu, or its own
+  // start-at-login after a reboot). Keep looking while we're showing that it
+  // isn't available, and carry on as soon as it answers.
+  useEffect(() => {
+    if (state !== 'docker_not_running' && state !== 'docker_daemon_unresponsive') return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const recheck = async () => {
+      const healthy = await api.system
+        .diagnoseDocker()
+        .then((d) => d?.state === 'healthy')
+        .catch(() => false);
+      if (cancelled) return;
+      if (healthy) {
+        runStartup();
+        return;
+      }
+      timer = setTimeout(recheck, DOCKER_RECHECK_MS);
+    };
+    timer = setTimeout(recheck, DOCKER_RECHECK_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [state, runStartup]);
+
   const handleOpenDocker = useCallback(async () => {
     setState('starting_docker');
     try {
@@ -1179,8 +1207,8 @@ export function StartupGate({ children }: { children: ReactNode }) {
               <div className="rounded-md border border-yellow-500/30 bg-yellow-500/5 px-3 py-2 text-xs text-yellow-200">
                 <div className="font-medium">Docker Desktop isn't running</div>
                 <div className="text-yellow-200/80 mt-0.5">
-                  We found Docker Desktop installed but it isn't started.
-                  We'll launch it for you — first boot can take 1–2 minutes.
+                  Open it with the button below or from your Start menu.
+                  We'll continue on our own once it's ready, which can take 1–2 minutes.
                 </div>
               </div>
               <Button variant="default" className="w-full" onClick={handleOpenDocker}>

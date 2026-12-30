@@ -13,6 +13,9 @@ import { Loader2, KeyRound } from 'lucide-react';
 import type { Assessment } from '@/lib/types';
 import '@xterm/xterm/css/xterm.css';
 import { installTerminalCopy, openTerminalLink } from './terminal-clipboard';
+import { createSplitLinkProvider } from './terminal-links';
+import { TMUX_MOUSE_SETUP, tmuxAttach } from './tmux-setup';
+import { applyTmuxCharacterWidths } from './terminal-unicode';
 
 interface CodexTerminalViewProps {
   assessmentId?: string;
@@ -264,14 +267,20 @@ export function CodexTerminalView({
       },
       allowTransparency: false,
       scrollback: 10000,
-      convertEol: true,
+      // Never set convertEol here. tmux sends a bare line feed to move down one
+      // row in the same column; convertEol also returns to column 1, which
+      // shifted text left and stranded letters at the edge.
+      allowProposedApi: true, // needed by applyTmuxCharacterWidths
     });
 
+    await applyTmuxCharacterWidths(term);
     const fitAddon = new FitAddon();
     const webLinksAddon = new WebLinksAddon(openTerminalLink);
     const searchAddon = new SearchAddon();
     const serializeAddon = new SerializeAddon();
     term.loadAddon(fitAddon);
+    // Before the addon, which only sees the first row of a split URL.
+    term.registerLinkProvider(createSplitLinkProvider(term, openTerminalLink));
     term.loadAddon(webLinksAddon);
     term.loadAddon(searchAddon);
     term.loadAddon(serializeAddon);
@@ -409,8 +418,8 @@ export function CodexTerminalView({
           `tmux set -g history-limit 50000 2>/dev/null; ` +
           `tmux has-session -t ${tmuxSessionName} 2>/dev/null || ` +
           `tmux new-session -d -s ${tmuxSessionName} '${shellCmd}'; ` +
-          `tmux set -g mouse on 2>/dev/null; ` +
-          `exec tmux attach -t ${tmuxSessionName}`;
+          TMUX_MOUSE_SETUP +
+          tmuxAttach(tmuxSessionName);
         pty = await tauriPty.spawn(
           program,
           [

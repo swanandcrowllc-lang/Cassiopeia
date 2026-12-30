@@ -143,4 +143,46 @@ describe('StartupGate Docker diagnosis', () => {
       expect(mockApi.system.restartDockerDesktop).toHaveBeenCalled();
     });
   });
+
+  it.each(['not_running', 'daemon_unresponsive'])(
+    'continues on its own when Docker comes up later (%s)',
+    async (state) => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        mockApi.system.diagnoseDocker
+          .mockReset()
+          .mockResolvedValueOnce({ state })
+          .mockRejectedValueOnce(new Error('pipe missing'))
+          .mockResolvedValueOnce({ state })
+          .mockResolvedValue({ state: 'healthy' });
+        // Hold at the next step: finishing startup is remembered across tests.
+        const checkImage = vi
+          .mocked(api.system.checkKaliImageExists)
+          .mockReturnValue(new Promise(() => {}));
+        render(<StartupGate>app</StartupGate>);
+        await screen.findByRole('button', { name: /(open|restart) docker desktop/i });
+        expect(checkImage).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(10_000);
+        await waitFor(() => expect(checkImage).toHaveBeenCalled());
+        expect(mockApi.system.openDockerDesktop).not.toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  it('stops checking once the screen is gone', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      mockApi.system.diagnoseDocker.mockReset().mockResolvedValue({ state: 'not_running' });
+      const { unmount } = render(<StartupGate>app</StartupGate>);
+      await screen.findByRole('button', { name: /open docker desktop/i });
+      unmount();
+      const calls = mockApi.system.diagnoseDocker.mock.calls.length;
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(mockApi.system.diagnoseDocker.mock.calls.length).toBe(calls);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

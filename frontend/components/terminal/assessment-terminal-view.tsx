@@ -218,6 +218,13 @@ export function AssessmentTerminalView({
   const setLiveName = useLiveAssessmentsStore((s) => s.setName);
   const setLiveStatus = useLiveAssessmentsStore((s) => s.setStatus);
   const unregisterLive = useLiveAssessmentsStore((s) => s.unregister);
+  const setViewing = useLiveAssessmentsStore((s) => s.setViewing);
+
+  // Hide this assessment's popup card while its own page is showing.
+  useEffect(() => {
+    setViewing(assessmentId ?? null);
+    return () => setViewing(null);
+  }, [assessmentId, setViewing]);
 
   useEffect(() => {
     if (!assessmentId) return;

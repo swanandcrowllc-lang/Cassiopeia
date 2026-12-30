@@ -5,6 +5,7 @@ import { api } from '@/lib/tauri-api';
 import { Button } from '@/components/ui/button';
 import { Play, Loader2 } from 'lucide-react';
 import '@xterm/xterm/css/xterm.css';
+import { applyTmuxCharacterWidths } from './terminal-unicode';
 
 interface TranscriptViewProps {
   assessmentId: string;
@@ -85,12 +86,14 @@ export function TranscriptView({ assessmentId, resumeContext = 'unknown', onResu
           },
           allowTransparency: false,
           scrollback: 50000,
-          convertEol: true,
+          convertEol: true, // saved text has bare line feeds; live views must not
+          allowProposedApi: true, // needed by applyTmuxCharacterWidths
           cursorBlink: false,
           cursorStyle: 'underline',
           cursorInactiveStyle: 'none',
         });
 
+        await applyTmuxCharacterWidths(term);
         const fitAddon = new FitAddon();
         term.loadAddon(fitAddon);
         term.open(terminalRef.current);

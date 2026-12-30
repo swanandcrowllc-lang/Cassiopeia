@@ -52,14 +52,18 @@ export function LiveAssessmentsPopup() {
   // first symptom of that stall is sidebar nav links going "not
   // clickable" — caught by Desktop E2E run 26243489462 on v1.0.14.
   const byId = useLiveAssessmentsStore((s) => s.byId);
+  const viewingId = useLiveAssessmentsStore((s) => s.viewingId);
   const masterCollapsed = useLiveAssessmentsStore((s) => s.masterCollapsed);
   const setMasterCollapsed = useLiveAssessmentsStore((s) => s.setMasterCollapsed);
   const setCollapsed = useLiveAssessmentsStore((s) => s.setCollapsed);
   const unregister = useLiveAssessmentsStore((s) => s.unregister);
 
   const assessments = useMemo<LiveAssessment[]>(
-    () => Array.from(byId.values()).sort((a, b) => b.startedAt - a.startedAt),
-    [byId],
+    () =>
+      Array.from(byId.values())
+        .filter((a) => a.id !== viewingId)
+        .sort((a, b) => b.startedAt - a.startedAt),
+    [byId, viewingId],
   );
 
   const totalFindings = useMemo(() => {

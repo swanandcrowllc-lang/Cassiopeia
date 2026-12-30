@@ -1952,10 +1952,8 @@ export const api = {
     assignAssessment: (assessmentId: string, projectId: string | null): Promise<void> =>
       route(
         () =>
-          invoke('assign_assessment_to_project', {
-            assessment_id: assessmentId,
-            project_id: projectId,
-          }),
+          // camelCase: Tauri rejects snake_case argument names.
+          invoke('assign_assessment_to_project', { assessmentId, projectId }),
         () =>
           cloudRequest(`/assessments/${assessmentId}/project`, {
             method: 'PUT',
@@ -3556,8 +3554,8 @@ export const api = {
           invoke('update_imported_finding_status', {
             id,
             status,
-            linked_finding_id: linkedFindingId ?? null,
-            linked_assessment_id: linkedAssessmentId ?? null,
+            linkedFindingId: linkedFindingId ?? null,
+            linkedAssessmentId: linkedAssessmentId ?? null,
           }),
         () =>
           cloudRequest(`/imported-findings/${id}/status`, {

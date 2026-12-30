@@ -69,6 +69,7 @@ import { AssessmentTerminalView } from '@/components/terminal/assessment-termina
 import { useLiveAssessmentSessions } from '@/lib/hooks/use-live-assessment-sessions';
 import { useLiveAssessmentsStore } from '@/lib/stores/live-assessments-store';
 import { useIsReadOnly } from '@/lib/read-only';
+import { toast } from 'sonner';
 import {
   Select,
   SelectContent,
@@ -437,9 +438,17 @@ function AssessmentsPageContent() {
   const assignToProjectMutation = useMutation({
     mutationFn: ({ assessmentId, projectId }: { assessmentId: string; projectId: string | null }) =>
       api.projects.assignAssessment(assessmentId, projectId),
-    onSuccess: () => {
+    onSuccess: (_, { projectId }) => {
       queryClient.invalidateQueries({ queryKey: ['assessments'] });
       queryClient.invalidateQueries({ queryKey: ['projects'] });
+      const name = projects?.find((p) => p.id === projectId)?.name;
+      toast.success(projectId ? `Added to ${name ?? 'project'}` : 'Removed from project');
+    },
+    onError: (error) => {
+      console.error('Failed to change project:', error);
+      toast.error('Could not change the project', {
+        description: error instanceof Error ? error.message : String(error),
+      });
     },
   });
 
