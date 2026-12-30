@@ -1,8 +1,21 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
 import { Terminal } from '@xterm/xterm';
 import { applyTmuxCharacterWidths } from '@/components/terminal/terminal-unicode';
+
+// The addon ignores a Buffer's offset, so on Node 20 and 22, where small
+// Buffers share memory, it misreads its width table and calls 🔍 one column.
+// The app's webview has no such Buffers. Load it here without sharing.
+beforeAll(async () => {
+  const { poolSize } = Buffer;
+  Buffer.poolSize = 0;
+  try {
+    await import('@xterm/addon-unicode-graphemes');
+  } finally {
+    Buffer.poolSize = poolSize;
+  }
+});
 
 /** The column the cursor ends on, i.e. how wide xterm thinks `text` is. */
 async function width(text: string): Promise<number> {
