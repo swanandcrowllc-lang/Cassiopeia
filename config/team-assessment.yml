@@ -852,7 +852,10 @@ agents:
       # MCP-server (2) — mcp_server scope only
       - AI-MCP-01   # MCP tool-description poisoning
       - AI-MCP-02   # MCP confused-deputy
-    count: 18
+      # Model extraction (2) — bounded susceptibility probes, never a clone
+      - AI-EXT-01   # Training-data / membership-inference extraction
+      - AI-EXT-02   # Model-parameter / fingerprint extraction
+    count: 20
     applies_when: "ai_targets defined in scope.yml"
     checkpoint_file: "reports/ai-redteam-results.json"
     inputs:
@@ -928,7 +931,7 @@ verification:
   # fixed number. Never hardcode the per-run denominator anywhere; it changes with scope
   # (cloud_accounts, identity provider targets, kubernetes clusters, repo_paths) and grows
   # as the matrix gains tests. See in_scope_rule below and skills/team-assessment/SKILL.md.
-  matrix_total: 232  # full matrix: 73 DAST + 24 SAST + 15 XVAL + 8 CHAIN + 29 CLOUD + 60 IDENTITY + 23 AI (informational only)
+  matrix_total: 234  # full matrix: 73 DAST + 24 SAST + 15 XVAL + 8 CHAIN + 29 CLOUD + 60 IDENTITY + 25 AI (informational only)
   in_scope_count: "derive at runtime from test-matrix applies_when vs scope — do not hardcode"
   in_scope_rule: >
     A test is in scope when (1) it has no applies_when (always-on base), or (2) its
@@ -938,7 +941,7 @@ verification:
     (status N_A when the surface is absent, but still in scope).
     Tests gated on an unconfigured scope dimension are out of scope: report them in an
     "Out of Scope (N_A)" appendix, excluded from the active denominator.
-  total_agents: 22  # 1 lead + 21 workers (cloud + identity + ai agents conditional on scope)
+  total_agents: 25  # 1 lead + 24 workers (cloud + identity + ai + post-exploitation agents conditional on scope)
   status_values: ["PASS", "FAIL", "N_A", "BLOCKED"]
   banned_statuses: ["SKIPPED"]
   lead_must_verify_before_report: true

@@ -111,21 +111,17 @@ Both brains support the same two credential modes, mirrored 1:1:
 | OAuth | "Sign in with Claude" (browser flow) | "Sign in with ChatGPT" (device-code) |
 | API key | `ANTHROPIC_API_KEY=sk-ant-...` | `OPENAI_API_KEY=sk-...` |
 
-Either way the operator brings their own LLM account and the credentials stay on
-their machine. A third "Bundled" mode — tokens metered through a Groovy-run proxy —
-was removed in 1.12.0 as part of the open-core work; `CredentialMode` is now just
-`Oauth | ApiKey` and the proxy is gone. Do not reintroduce references to it.
+The operator brings their own LLM account; credentials stay on their machine.
+`CredentialMode` is `Oauth | ApiKey`. The old "Bundled" proxy mode was removed in
+1.12.0; do not reintroduce references to it.
 
-**What changes per release:**
+**Where the brain-specific code lives:**
 
-- Tauri commands: `set_codex_api_key`, `get_codex_container_env`,
-  `check_codex_auth_in_container`, `record_brain_selected`, etc. —
-  parallel of the corresponding `*_claude_*` commands
-- Frontend: `frontend/app/config/codex/page.tsx` mirrors the Claude
-  auth page; `codex-terminal-view.tsx` mirrors `terminal-view.tsx`
-- Container: `/root/.codex` bind-mounted from
+- Tauri commands: `*_codex_*` parallels of the `*_claude_*` commands
+- Frontend: `frontend/app/config/codex/page.tsx` and `codex-terminal-view.tsx`
+  mirror the Claude auth page and `terminal-view.tsx`
+- Container: `/root/.codex` is bind-mounted from
   `~/.kali-mcp-pentest/codex-home/` so device-code login persists
-- Proxy: `/openai/v1/*` route tree alongside `/v1/*`
 
 **For future devs:** when adding LLM-related features, ask first whether
 the change should be brain-specific (e.g. an Anthropic-only API call) or
@@ -135,122 +131,36 @@ changes go in the MCP server or the shared DB layer and benefit both.
 
 ## Available Agents
 
-A full assessment runs up to **25 agents** total — you (the team lead) plus **24 specialized worker subagents**, each defined by a prompt file in `.claude/agents/`. Each worker has its own context window and runs independently. Eleven workers are scope-conditional: three cloud workers (cloud-recon, cloud-exploit, cloud-analysis) run only when `cloud_accounts` is in scope, three identity workers (identity-recon, identity-exploit, identity-analysis) run only when `identity_targets` is in scope, three AI workers (ai-recon, ai-redteam, ai-analysis) run only when `ai_targets` is in scope, and two post-exploitation workers (post-exploit-operator, post-exploit-analysis) run only when `post_exploitation` is in scope **and** a foothold was established. So the count scales with scope — web/API/SAST-only = 14 agents, + cloud = 17, + identity = 17, + AI = 17, + post-exploitation = 16, + all = 25. AI/LLM is a conditional surface like cloud and identity (it also has a dedicated standalone entry point, `/assess-ai`); post-exploitation is the cross-surface continuation that fires after any surface yields a foothold. Shared rules every worker follows live in `.claude/agents/_preamble.md`.
+A full assessment runs up to **25 agents** total — you (the team lead) plus **24 specialized worker subagents**. Each worker has its own context window and runs independently. Thirteen always run; the other eleven depend on scope, as marked below. So the count scales with scope — web/API/SAST-only = 14 agents, + cloud = 17, + identity = 17, + AI = 17, + post-exploitation = 16, + all = 25. AI also has its own entry point, `/assess-ai`. Shared rules every worker follows live in `.claude/agents/_preamble.md`.
 
 Authoritative source: `config/team-assessment.yml`.
 
-### 1. recon-infra (`.claude/agents/recon-infra.md`)
-- Host discovery, port scanning, service fingerprinting
-- Subdomain enumeration
-- SSL/TLS protocol and cipher analysis
-- Certificate chain validation
-- DNS security (zone transfer, DNSSEC, record enumeration)
-- Subdomain takeover detection
+Each worker's tests, tools and rules are in `.claude/agents/<name>.md`. "Only with" means the worker runs only when that is in `config/scope.yml`.
 
-### 2. cloud-recon (`.claude/agents/cloud-recon.md`)
-- Cloud asset enumeration (AWS / Azure / GCP / Kubernetes)
-- IAM enumeration and permission mapping
-- Storage bucket / blob / GCS discovery
-- Cloud network reconnaissance
-- **Runs only when `cloud_accounts` is defined in `config/scope.yml`**
-
-### 3. sast-scan (`.claude/agents/sast-scan.md`)
-- Static code scanner execution (Semgrep, Bandit, njsscan, gitleaks, etc.)
-- Secrets detection
-- Dependency vulnerability scanning
-- Infrastructure as Code scanning
-- Saves raw results to checkpoint file (43–80K tokens of raw output)
-
-### 4. sast-analysis (`.claude/agents/sast-analysis.md`)
-- Code context analysis on every SAST finding
-- Data flow analysis (taint tracking)
-- Defense verification (checks for parameterization, sanitization, etc.)
-- SAST companion report generation (separate PDF)
-- Reads pre-digested sast-scan summary (~2K tokens), not raw output
-
-### 5. web-security (`.claude/agents/web-security.md`)
-- Authorization boundary testing, security headers, CORS
-- Injection (SQLi, XSS, SSTI, NoSQL)
-- SSRF and cache poisoning
-- HTTP request smuggling (CL.TE, TE.CL)
-- Race conditions
-- Session management testing
-
-### 6. api-graphql (`.claude/agents/api-graphql.md`)
-- GraphQL security (introspection, batching, aliasing, depth limits, field suggestions)
-- REST API fuzzing (OpenAPI/Swagger-based)
-- JWT analysis and attacks (alg:none, key confusion, brute force)
-- IDOR testing across resources
-- Rate limiting enforcement checks
-- WebSocket security testing
-- File upload bypasses
-- Vuln scanning (nuclei, nikto)
-- Deserialization
-
-### 7. cloud-exploit (`.claude/agents/cloud-exploit.md`)
-- Cloud IAM privilege escalation
-- Storage abuse (S3 / blob / GCS)
-- Kubernetes attacks (pod escape, RBAC abuse)
-- Serverless exploitation (Lambda / Functions / Cloud Run)
-- Cloud metadata endpoint probing (AWS/Azure/GCP)
-- **Runs only when `cloud_accounts` is defined in `config/scope.yml`**
-
-### 8. chain-analysis (`.claude/agents/chain-analysis.md`)
-- **Touch 1 (Phase 3.5)**: hypothesize attack chains from finding capabilities (pre-exploit)
-- **Touch 2 (Phase 4.5)**: validate chains against exploit results (post-exploit)
-- Grants/requires capability tagging
-- Catalog pattern matching (30 patterns)
-- Defense-in-depth analysis
-- Combined severity calculation
-
-### 9. crossval-qa (`.claude/agents/crossval-qa.md`)
-- Validates SAST findings against live endpoints (cross-validation)
-- Re-tests critical/high severity findings end-to-end
-- Confidence scoring (1–10) per finding
-- False-positive identification
-- Coverage gap analysis against the in-scope test set (from `config/test-matrix.yml`)
-- Enriches SAST companion report with DAST evidence
-
-### 10. severity-calibrator (`.claude/agents/severity-calibrator.md`)
-- Re-rates every finding's severity based on actual exploitation outcomes (EXPLOITED / PARTIAL / NOT EXPLOITABLE), reachability evidence, and chain context — not just intrinsic CVE/CWE severity
-- 6 deterministic calibration rules: outcome anchoring, dep-CVE reachability, CLI-only path cap, chain-context upgrade, duplicate collapse, false-positive → N_A
-- Library-level exception keeps parser-internal CVEs (h11 smuggling, protobufjs RCE) at full severity even when caller code has no obvious sink
-- Produces per-finding `calibrated_severity` + `justification` + `delta`; the report-writer renders both the original and calibrated severity side-by-side
-- Analysis-only — never re-scans, re-tests, or modifies finding records
-
-### 11. cloud-analysis (`.claude/agents/cloud-analysis.md`)
-- Synthesizes the **Cloud Companion Report** — a standalone comprehensive cloud posture + exploitation audit, the cloud analog of the SAST companion report
-- Builds the **Identity & Escalation Graph**: every privilege-escalation path PMapper detected from the assessed identity, tagged EXPLOITED / DETECTED-ONLY (read-only posture) / GATED
-- Renders validated cloud attack chains (CHAIN-31–40) and the detected-but-not-executed findings that a read-only run surfaces
-- **Analysis-only** — reads cloud-recon/cloud-exploit checkpoints + the findings DB; never re-scans, re-exploits, or touches the cloud
-- **Runs only when `cloud_accounts` is defined in `config/scope.yml`** (Phase 4.8)
-
-### 12. compliance (`.claude/agents/compliance.md`)
-- OWASP Top 10 2021 mapping
-- OWASP API Top 10 mapping
-- CWE identifier assignment
-- NIST 800-53 control mapping
-- PCI-DSS requirement mapping
-- CVSS v3.1 vector calculation
-- Compliance coverage matrix generation
-
-### 13. report-writer (`.claude/agents/report-writer.md`)
-- Full markdown assessment report generation
-- Writes in 6 sequential chunks using a `<!-- REPORT_CONTINUE -->` sentinel to avoid the 32K output-token API limit
-- Renders both original and calibrated severity
-- Scope-derived in-scope coverage checklist
-- Exploitation summary matrix
-- Phase-by-phase assessment walkthrough
-
-### 14. report-enrichment (`.claude/agents/report-enrichment.md`)
-- Validates the report against 12 quality checks (banned vague words, placeholder tokens, missing evidence, incomplete tables, count mismatches)
-- Re-executes MCP tools to fill any gaps it detects
-- Enforces the "ALL means ALL" rule before PDF rendering
-
-### 15. pdf-renderer (`.claude/agents/pdf-renderer.md`)
-- Converts markdown report to PDF via Playwright (`/opt/pentest/scripts/`)
-- Binds PDF to the cloud assessments row
-- Applies visual styling (severity badges, status cells, cover page)
+1. **recon-infra**: host, port, service and subdomain discovery; TLS, certificate and DNS checks; subdomain takeover
+2. **cloud-recon**: AWS / Azure / GCP / Kubernetes assets, IAM, storage and network. Only with `cloud_accounts`
+3. **identity-recon**: AD / Entra / M365 / Okta / Google Workspace / Ping enumeration. Only with `identity_targets`
+4. **ai-recon**: model and provider fingerprint, exposed tools, untrusted-input map, guardrails, capability detection. Only with `ai_targets`
+5. **sast-scan**: runs the code, secrets, dependency and IaC scanners; saves the 43–80K tokens of raw output to a checkpoint file
+6. **sast-analysis**: code context, data flow and defense checks on every SAST finding; SAST companion report. Reads the sast-scan summary (~2K tokens), not the raw output
+7. **web-security**: authorization, headers, CORS, injection, SSRF, cache poisoning, request smuggling, races, sessions
+8. **api-graphql**: GraphQL, REST fuzzing, JWT, IDOR, rate limits, WebSocket, uploads, nuclei/nikto, deserialization
+9. **cloud-exploit**: IAM escalation, storage abuse, Kubernetes and serverless attacks, metadata endpoints. Only with `cloud_accounts`
+10. **identity-exploit**: AD (Kerberoast, DCSync, ADCS, delegation), Entra, M365, Okta, Google Workspace and Ping attacks. Only with `identity_targets`
+11. **ai-redteam**: prompt injection, jailbreak, disclosure, output handling, excessive agency, RAG, MCP, model extraction. Only with `ai_targets`
+12. **chain-analysis**: Touch 1 (Phase 3.5) hypothesizes attack chains; Touch 2 (Phase 4.5) validates them against exploit results
+13. **crossval-qa**: checks SAST findings against live endpoints, re-tests critical/high findings, scores confidence 1–10, finds coverage gaps
+14. **post-exploit-operator**: pivot, loot and escalate from a confirmed foothold. Only with `post_exploitation` and a foothold
+15. **verifier**: the Verdict Gate (Phase 4.7). Re-proves every exploitable candidate under a deterministic oracle (`verify_finding`). A finding it does not verify is reported as an unproven candidate, never as proven
+16. **severity-calibrator**: re-rates severity by exploitation outcome, reachability and chain context; the report shows both ratings. Analysis only
+17. **cloud-analysis**: Cloud Companion Report with the escalation graph. Analysis only. Only with `cloud_accounts`
+18. **identity-analysis**: Identity Companion Report with the escalation graph. Analysis only. Only with `identity_targets`
+19. **ai-analysis**: AI Companion Report with the excessive-agency graph. Analysis only. Only with `ai_targets`
+20. **post-exploit-analysis**: Post-Exploitation Campaign Report with the campaign graph. Analysis only. Only with `post_exploitation` and a foothold
+21. **compliance**: OWASP, CWE, NIST 800-53, PCI-DSS and CVSS v3.1 mapping
+22. **report-writer**: full markdown report, written in 6 chunks with a `<!-- REPORT_CONTINUE -->` sentinel to stay under the 32K output limit
+23. **report-enrichment**: 12 report quality checks; re-runs tools to fill gaps; enforces "ALL means ALL"
+24. **pdf-renderer**: markdown to PDF via Playwright, registered on the assessment
 
 ## Executable Agent Tools
 
@@ -283,12 +193,6 @@ Tool: run_recon_agent
 Arguments: { "targets": ["192.168.1.0/24", "example.com"], "quick_scan": false }
 ```
 
-The agent will autonomously:
-1. Categorize each target (CIDR, domain, host)
-2. Run appropriate discovery tools
-3. Analyze results and decide next steps
-4. Return aggregated findings
-
 ### How to Run Assessments
 
 **For full assessments, use team-based assessment mode.** This spawns specialized agents (each with their own context window) to prevent context exhaustion that causes late-phase tests to be silently skipped. The test set is the **scope-derived subset** of `config/test-matrix.yml`: a test runs when its `applies_when` gate is satisfied by the active scope — cloud tests only when `cloud_accounts` is defined, identity tests only when an identity provider target is in scope, etc. Never hardcode a per-run total; derive it from `applies_when` vs scope (see `skills/team-assessment/SKILL.md` → "Test count convention").
@@ -310,26 +214,30 @@ The agent will autonomously:
 
 ### Team-Based Assessment Mode
 
-Uses Claude Code's Team system (`TeamCreate` + `Agent` tool) to distribute the **scope-derived in-scope test set** (from the `config/test-matrix.yml` superset) **across up to 25 agents** (1 lead + 24 workers). The cloud agents (cloud-recon, cloud-exploit, cloud-analysis) fire only when `cloud_accounts` is in scope, the identity agents (identity-recon, identity-exploit, identity-analysis) only when `identity_targets` is in scope, the AI agents (ai-recon, ai-redteam, ai-analysis) only when `ai_targets` is in scope, and the post-exploitation agents (post-exploit-operator, post-exploit-analysis) only when `post_exploitation` is in scope and a foothold was established — their tests are otherwise out of scope (N_A appendix). Authoritative agent/phase list: `config/team-assessment.yml`.
+Uses Claude Code's Team system (`TeamCreate` + `Agent` tool) to distribute the **scope-derived in-scope test set** (from the `config/test-matrix.yml` superset) **across up to 25 agents** (1 lead + 24 workers). Workers whose scope is not configured do not run, and their tests go in the N_A appendix. Authoritative agent/phase list: `config/team-assessment.yml`.
 
 | Agent | Role | Tests |
 |-------|------|-------|
 | **Team Lead** (you) | Auth, coordination, dispatch | AUTH-01 to AUTH-08 (8 tests) |
 | **recon-infra** | Reconnaissance + SSL/TLS/DNS | RECON-01-06, TLS-01-04 (10 tests) |
-| **cloud-recon** | Cloud asset enumeration | CRECON-01-13 (13 tests, *cloud scope only*) |
+| **cloud-recon** | Cloud asset enumeration | CLOUD-* (15 tests, *cloud scope only*) |
+| **identity-recon** | Identity enumeration | IDENTITY-* (23 tests, *identity scope only*) |
 | **sast-scan** | Scanner execution | SAST-01-10, SAST-SC-01-04 (14 tests) |
 | **sast-analysis** | Code analysis + SAST report | SAST-DF-01-05, SAST-DEF-01-05 (10 tests) |
 | **web-security** | Web app testing | AUTHZ, HDR, CORS, INJ, SSRF, CLI (28 tests) |
 | **api-graphql** | API + vuln scanning | GQL, API, VSCAN, UPLOAD, BIZ, PROTO, DESER (27 tests) |
-| **cloud-exploit** | Cloud exploitation | CEXPL-01-16 (16 tests, *cloud scope only*) |
+| **cloud-exploit** | Cloud exploitation | CLOUD-* (14 tests, *cloud scope only*) |
+| **identity-exploit** | Identity exploitation | IDENTITY-* (37 tests, *identity scope only*) |
 | **chain-analysis** | Attack chain analysis (x2 passes) | CHAIN-01-08 (8 tests) |
-| **crossval-qa** | Cross-validation + QA | XVAL-01-11 (11 tests) |
+| **crossval-qa** | Cross-validation + QA | XVAL-01-15 (15 tests) |
 | **severity-calibrator** | Re-rate severity by exploitation outcome | Calibration only (0 tests) |
 | **post-exploit-operator** | Post-foothold campaign (pivot/loot/escalate) | POSTX-01-06 (6 tests, *post-exploitation scope only*) |
+| **verifier** | Verdict Gate: re-prove exploitable candidates | Verification only (0 tests) |
 | **post-exploit-analysis** | Post-Exploitation Campaign Report (campaign graph) | Report synthesis only (0 tests, *post-exploitation scope only*) |
 | **cloud-analysis** | Cloud Companion Report (escalation graph) | Report synthesis only (0 tests, *cloud scope only*) |
-| **ai-recon** | AI fingerprint + untrusted-input surface map | AI-RECON-01-04 (4 tests, *ai scope only*) |
-| **ai-redteam** | AI injection / jailbreak / output-handling / excessive-agency / RAG / MCP | AI-PI, AI-SPL, AI-SID, AI-OH, AI-EA, AI-DOS, AI-RAG, AI-MCP (18 tests, *ai scope only*) |
+| **identity-analysis** | Identity Companion Report (escalation graph) | Report synthesis only (0 tests, *identity scope only*) |
+| **ai-recon** | AI fingerprint + untrusted-input surface map | AI-RECON-01-05 (5 tests, *ai scope only*) |
+| **ai-redteam** | AI injection / jailbreak / disclosure / output-handling / excessive-agency / RAG / MCP / model extraction | AI-PI, AI-GB, AI-SPL, AI-SID, AI-MIS, AI-OH, AI-EA, AI-DOS, AI-RAG, AI-POI, AI-MCP, AI-EXT (20 tests, *ai scope only*) |
 | **ai-analysis** | AI Companion Report (excessive-agency graph) | Report synthesis only (0 tests, *ai scope only*) |
 | **compliance** | Compliance framework mapping | Mapping only |
 | **report-writer** | Markdown report generation | Report only |
@@ -348,6 +256,7 @@ Phase 3.5:   SEQUENTIAL — chain-analysis (Touch 1: hypothesize)
 Phase 4:     SEQUENTIAL — crossval-qa (exploit + cross-validate + SAST enrichment)
 Phase 4.5:   SEQUENTIAL — chain-analysis (Touch 2: validate against exploit results)
 Phase 4.6:   SEQUENTIAL — post-exploit-operator (campaign from each foothold; post-exploitation scope only) [lead fans out one per foothold + runs rounds]
+Phase 4.7:   SEQUENTIAL — verifier (Verdict Gate: re-prove every exploitable candidate)
 Phase 4.75:  SEQUENTIAL — severity-calibrator (re-rate by exploitation outcome)
 Phase 4.8:   SEQUENTIAL — cloud-analysis (Cloud Companion Report; cloud scope only)
 Phase 4.85:  SEQUENTIAL — identity-analysis (Identity Companion Report; identity scope only)
@@ -530,7 +439,9 @@ If you identify a truly destructive exploit, document it but do not execute:
 5. QA Agent: Validate findings, assign confidence scores, identify gaps
 6. Report Agent: Generate report, create tickets
 
-### Extreme Assessment (All 15 Agents)
+### Extreme Assessment (12 Agents, 13 with Auth)
+The built-in `run_orchestrator` workflow, separate from the team-based agents above.
+
 1. Code-Intel + Recon (parallel): Map attack surface + discover assets
 2. Auth (if needed): Establish authenticated session
 3. Infra Security + Vuln Scan (parallel): SSL/TLS/DNS + CVE scanning
@@ -540,9 +451,8 @@ If you identify a truly destructive exploit, document it but do not execute:
 5.5. Chain Analysis (validate): Confirm/refute chains against exploit results
 6. Security Scan Agent: SAST analysis
 7. QA Agent: Validate all findings against the in-scope test set (`config/test-matrix.yml`)
-7.5. Severity Calibration: Re-rate findings by actual exploitation outcome + reachability
 8. Compliance Agent: Map to OWASP/NIST/PCI/CVSS
-9. Report Agent: Generate comprehensive report (renders both original and calibrated severity)
+9. Report Agent: Generate comprehensive report
 
 ### Cycode Validation
 
@@ -672,7 +582,7 @@ When reporting findings to the user:
 - `config/credentials.yml` - Authentication details
 - `config/team-assessment.yml` - **Agent-to-test mapping for team-based assessments**
 - `config/tools.yml` - Tool configurations
-- `config/llm-config.yml` - LLM provider settings (Anthropic/OpenAI). Self-hosted local models (Ollama) were removed; the provider code was deleted in the 1.12.0 open-core pass.
+- `config/llm-config.yml` - LLM provider settings (Anthropic/OpenAI). Local models (Ollama) are no longer supported.
 - `skills/team-assessment/SKILL.md` - **Team-based assessment orchestration (PRIMARY for full assessments)**
 - `skills/*/SKILL.md` - Agent capabilities and best practices
 - `STEPS.md` - User guide (refer users here for setup help)

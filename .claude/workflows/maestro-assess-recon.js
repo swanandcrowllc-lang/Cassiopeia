@@ -5,6 +5,7 @@
 //
 // Chunk A covers the recon/SAST-scan phases:
 //   - Phase 2a (parallel): recon-infra ‖ sast-scan ‖ cloud-recon (cloud only)
+//                          ‖ identity-recon (identity only) ‖ ai-recon (AI only)
 //   - Phase 2b (sequential): sast-analysis  (reads sast-scan's checkpoint)
 //
 // WHY A SEPARATE CHUNK (not one monolithic workflow): workflows run in the
@@ -31,21 +32,23 @@
 //     repoPath:      "/mnt/host-home/.../repo"  | null,
 //     cloudInScope:  true | false,
 //     cloudAccounts: "acct-1 (aws), acct-2 (gcp)" | "n/a",
+//     identityInScope, identityTargets,   // same pattern as cloud
+//     aiInScope, aiTargets,               // same pattern as cloud
 //     authToken:     "eyJhbG..."  (the REAL current-chunk bearer; goes in TASK,
 //                     never the STABLE prefix, so re-auth doesn't bust cache),
 //     assessmentId:  "uuid",
 //     reportVersion: 1,
 //     reportPrefix:  "acme",
 //     expectedCounts:{ "recon-infra":10, "sast-scan":14, "sast-analysis":10,
-//                      "cloud-recon":15 }   (from team-assessment.yml; fallback below)
+//                      "cloud-recon":15, "identity-recon":23, "ai-recon":5 }   (from team-assessment.yml; fallback below)
 //   }
 // ============================================================================
 
 export const meta = {
   name: 'maestro-assess-recon',
-  description: 'Cassiopeia assessment chunk A — recon-infra ‖ sast-scan ‖ cloud-recon, then sast-analysis',
+  description: 'Cassiopeia assessment chunk A — recon-infra ‖ sast-scan ‖ cloud/identity/ai-recon, then sast-analysis',
   phases: [
-    { title: 'Recon + SAST Scan', detail: 'recon-infra ‖ sast-scan ‖ cloud-recon (cloud scope only)' },
+    { title: 'Recon + SAST Scan', detail: 'recon-infra ‖ sast-scan ‖ cloud-recon / identity-recon / ai-recon (each only when in scope)' },
     { title: 'SAST Analysis', detail: 'sast-analysis reads the sast-scan checkpoint' },
   ],
 }
@@ -91,7 +94,7 @@ const AGENT_RESULT_SCHEMA = {
 
 // Fallback expected test counts (authoritative source is team-assessment.yml,
 // passed via args.expectedCounts — this only covers a missing/partial args).
-const DEFAULT_COUNTS = { 'recon-infra': 10, 'sast-scan': 14, 'sast-analysis': 10, 'cloud-recon': 15 }
+const DEFAULT_COUNTS = { 'recon-infra': 10, 'sast-scan': 14, 'sast-analysis': 10, 'cloud-recon': 15, 'identity-recon': 23, 'ai-recon': 5 }
 
 // --- Cache-optimized dispatch builder ---------------------------------------
 // Reproduces the SKILL.md "Dispatch Payload Protocol": a byte-stable STABLE
@@ -104,6 +107,8 @@ function stableContext(a) {
     `Scope summary: ${a.scopeSummary || 'see config/scope.yml'}`,
     `Repo path: ${a.repoPath || 'n/a'}`,
     `Cloud accounts in scope: ${a.cloudInScope ? (a.cloudAccounts || 'see scope.yml') : 'n/a'}`,
+    `Identity targets in scope: ${a.identityInScope ? (a.identityTargets || 'see scope.yml') : 'n/a'}`,
+    `AI targets in scope: ${a.aiInScope ? (a.aiTargets || 'see scope.yml') : 'n/a'}`,
     'Auth: real bearer token provided in YOUR TASK below (use the literal value, never a placeholder)',
     `Assessment ID: ${a.assessmentId || 'n/a'}`,
     `Report version: ${a.reportVersion || 1}`,
@@ -173,6 +178,20 @@ if (A.cloudInScope) {
   ))
 }
 
+if (A.identityInScope) {
+  phase2aTasks.push(() => agent(
+    dispatch(A, [], 'Run the identity reconnaissance tests against the in-scope identity targets only. Mark tests for providers with no target N_A and still return them. Follow the Lockout Mandate: no password guessing, never touch break-glass or excluded principals. Save the identity-recon checkpoint for identity-exploit and identity-analysis.'),
+    { agentType: 'identity-recon', schema: AGENT_RESULT_SCHEMA, phase: 'Recon + SAST Scan', label: 'identity-recon' },
+  ))
+}
+
+if (A.aiInScope) {
+  phase2aTasks.push(() => agent(
+    dispatch(A, [], 'Run AI-RECON-01..05 against the in-scope AI targets only: model fingerprint, exposed tools, untrusted-input map, guardrails and capability detection. Follow the AI Safety Mandate. Never test the upstream model provider. Save the ai-recon checkpoint for ai-redteam and ai-analysis.'),
+    { agentType: 'ai-recon', schema: AGENT_RESULT_SCHEMA, phase: 'Recon + SAST Scan', label: 'ai-recon' },
+  ))
+}
+
 const phase2a = (await parallel(phase2aTasks)).filter(Boolean)
 
 // === Phase 2b: sast-analysis (sequential — needs the sast-scan checkpoint) ====
@@ -184,7 +203,7 @@ let sastAnalysis = null
 if (A.repoPath) {
   sastAnalysis = await agent(
     dispatch(
-      args,
+      A,
       ['Phase 2a: reports/sast-scan-results.json (raw scanner outputs)', 'Phase 2a: reports/recon-infra-results.json (endpoint map)'],
       'Run SAST-DF-01..05 + SAST-DEF-01..05. Read reports/sast-scan-results.json for the raw scanner output, run analyze_code_context on every finding, trace data flows (taint), verify defenses, and write the SAST companion report. Do NOT re-run scanners.',
     ),

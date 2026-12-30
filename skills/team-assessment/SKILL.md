@@ -1,13 +1,18 @@
 # Team-Based Assessment Skill
 
 > **Orchestration status (rollout):** This Team protocol is now the **fallback**.
-> The default `/assess` path drives the same up-to-22 agents through three **Workflow**
+> The default `/assess` path drives the same up-to-25 agents through three **Workflow**
 > chunks (`.claude/workflows/maestro-assess-{recon,exploit,report}.js`) —
 > deterministic JS control flow with the agents reused verbatim via `agentType`.
 > The Workflow path needs claude-code ≥ 2.1.162 (the container pin). This Team
 > protocol still runs when a profile sets `orchestrator: team` or the CLI is
 > older. Everything below — phases, agents, checkpoints, evidence rules — is
 > shared by both paths and remains authoritative for agent behaviour.
+>
+> The Workflow chunks run the verifier on every assessment and stop before the report
+> if it does not finish. Post-exploitation (Phase 4.6) is the one phase they hand
+> back to the lead, because it can need the user's approval: see
+> `.claude/commands/assess.md`, chunk C.
 
 ## Purpose
 
@@ -17,11 +22,11 @@ Drive a full team-based security assessment using Claude Code's **Team system** 
 
 ### Test count convention — the denominator is SCOPE-DERIVED, never hardcoded
 
-`config/test-matrix.yml` is a **superset of 209 tests** (73 DAST + 24 SAST + 15 XVAL + 8 CHAIN + 29 CLOUD + 60 IDENTITY). The number that runs on a given assessment — and the denominator the lead verifies against and passes to the report — is the **in-scope subset**, computed at runtime from each test's `applies_when` gate vs the active scope. **Do not hardcode a per-run total anywhere** (no "147", no "116", no "209"); the matrix grows and scope varies, and a frozen number silently drops whole test families (the exact bug where a 116-test checklist dropped every CLOUD and IDENTITY test).
+`config/test-matrix.yml` is a **superset of 234 tests** (73 DAST + 24 SAST + 15 XVAL + 8 CHAIN + 29 CLOUD + 60 IDENTITY + 25 AI). The number that runs on a given assessment — and the denominator the lead verifies against and passes to the report — is the **in-scope subset**, computed at runtime from each test's `applies_when` gate vs the active scope. **Do not hardcode a per-run total anywhere** (no "147", no "116", no "234"); the matrix grows and scope varies, and a frozen number silently drops whole test families (the exact bug where a 116-test checklist dropped every CLOUD and IDENTITY test).
 
 **The in-scope rule** — a test is in scope when:
 1. it has **no `applies_when`** (always-on base — DAST recon/TLS/auth, SAST, XVAL, CHAIN core); OR
-2. its `applies_when` names a **configured scope dimension** — `cloud_accounts`, a specific identity provider target (`active_directory` / `entra_id` / `m365` / `okta` / `google_workspace` / `ping`), `kubernetes` clusters, or `repo_paths`; OR
+2. its `applies_when` names a **configured scope dimension** — `cloud_accounts`, a specific identity provider target (`active_directory` / `entra_id` / `m365` / `okta` / `google_workspace` / `ping`), `kubernetes` clusters, `ai_targets`, or `repo_paths`; OR
 3. its `applies_when` is a **surface-discovery condition** ("GraphQL endpoint discovered", "File upload functionality discovered", etc.) — always in scope, status **N_A** when recon did not find the surface.
 
 Tests gated on a scope dimension that is **NOT** configured are **out of scope** — record them once in an "Out of Scope (N_A)" appendix and exclude them from the active denominator:
@@ -31,6 +36,7 @@ Tests gated on a scope dimension that is **NOT** configured are **out of scope**
 | `cloud_accounts` empty | all 29 CLOUD-* + XVAL-12/13 → cloud-recon/cloud-exploit/cloud-analysis not spawned |
 | `cloud_accounts` set, `kubernetes` empty | the K8s-gated CLOUD tests → N_A; other cloud tests run |
 | `identity_targets` empty (or a provider has no target) | that provider's IDENTITY-* → identity-recon/exploit/analysis not spawned for it |
+| `ai_targets` empty | all 25 AI-* → ai-recon/ai-redteam/ai-analysis not spawned |
 | `repo_paths` empty | all SAST-* → N_A; XVAL-13 → N_A |
 
 The lead computes the in-scope set, verifies every in-scope test is accounted for (PASS / FAIL / N_A / BLOCKED — never SKIPPED, never silently omitted), and passes it to the report agents as `{IN_SCOPE_TEST_IDS}` + `{IN_SCOPE_TEST_COUNT}`.
@@ -44,9 +50,9 @@ A single Claude Code conversation running the full in-scope test set accumulates
 
 The team architecture gives each phase its own agent with a fresh context window. The team lead orchestrates, handles interactive auth, and passes context between agents via `SendMessage`.
 
-## Architecture: Up to 19 Agents (1 Lead + 18 Workers)
+## Architecture: Up to 25 Agents (1 Lead + 24 Workers)
 
-Nine workers are **scope-conditional**: the three cloud workers (`cloud-recon`, `cloud-exploit`, `cloud-analysis`) spawn only when `cloud_accounts` is defined in `config/scope.yml`, the three identity workers (`identity-recon`, `identity-exploit`, `identity-analysis`) spawn only when `identity_targets` is defined, and the three AI workers (`ai-recon`, `ai-redteam`, `ai-analysis`) spawn only when `ai_targets` is defined. So the agent count scales with scope: **web/API/SAST-only = 13 agents** (1 lead + 12 always-on workers), **+ cloud = 16**, **+ identity = 16**, **+ AI = 16**, **+ all three = 22**. (Authoritative agent/phase/test mapping: `config/team-assessment.yml`.) The AI workers carry the same `applies_when: ai_targets` gate; on the immutable Workflow-chunk path (which predates AI) the lead dispatches the AI triad via the `Agent` tool — see `.claude/commands/assess.md` → "AI surface (conditional)". For an AI-focused engagement use the dedicated `/assess-ai` (`skills/ai-assessment/SKILL.md`).
+Eleven workers are **scope-conditional**: the three cloud workers (`cloud-recon`, `cloud-exploit`, `cloud-analysis`) spawn only when `cloud_accounts` is defined in `config/scope.yml`, the three identity workers (`identity-recon`, `identity-exploit`, `identity-analysis`) spawn only when `identity_targets` is defined, the three AI workers (`ai-recon`, `ai-redteam`, `ai-analysis`) spawn only when `ai_targets` is defined, and the two post-exploitation workers (`post-exploit-operator`, `post-exploit-analysis`) spawn only when `post_exploitation` is defined **and** a foothold was established. The `verifier` is always on. So the agent count scales with scope: **web/API/SAST-only = 14 agents** (1 lead + 13 always-on workers), **+ cloud = 17**, **+ identity = 17**, **+ AI = 17**, **+ post-exploitation = 16**, **+ all = 25**. (Authoritative agent/phase/test mapping: `config/team-assessment.yml`.) The AI workers carry the same `applies_when: ai_targets` gate; on the Workflow-chunk path the lead sets `args.aiInScope` and the chunks run the AI triad — see `.claude/commands/assess.md` → "AI surface (conditional)". For an AI-focused engagement use the dedicated `/assess-ai` (`skills/ai-assessment/SKILL.md`).
 
 | Agent | Name | Role | Tests | ~Tool Calls |
 |-------|------|------|-------|-------------|
@@ -62,15 +68,23 @@ Nine workers are **scope-conditional**: the three cloud workers (`cloud-recon`, 
 | **Worker 9** | `identity-recon` *(identity only)* | AD / Entra / M365 / Okta / Google Workspace / Ping enumeration (provider-gated) | IDENTITY recon set (23 tests) | ~25 |
 | **Worker 10** | `identity-exploit` *(identity only)* | AD / Entra / M365 / Okta / GWS / Ping exploitation — Kerberoast/DCSync/ADCS, spray (lockout-gated), consent, exfil (provider-gated) | IDENTITY exploit set (37 tests) | ~35 |
 | **Worker 11** | `identity-analysis` *(identity only)* | Identity Companion Report — escalation graph, identity chains (analysis only, never re-scans/re-sprays) | 0 tests (report synthesis only) | ~5 |
-| **Worker 12** | `chain-analysis` | Attack chain analysis (Touch 1 hypothesize + Touch 2 validate) | CHAIN-01–08 (8 tests) | ~15 |
-| **Worker 13** | `crossval-qa` | Cross-validation + QA + SAST enrichment | XVAL-01–15 (15 tests; XVAL-12/13 N_A when cloud out of scope, XVAL-14/15 N_A when identity out of scope) | ~25 |
-| **Worker 14** | `severity-calibrator` | Re-rate severity by exploitation outcome | 0 tests (calibration only) | ~5 |
-| **Worker 15** | `compliance` | Compliance framework mapping (incl. CIS) | 0 tests (mapping only) | ~10 |
-| **Worker 16** | `report-writer` | Full markdown report (chunked) | 0 tests (report only) | ~12 |
-| **Worker 17** | `report-enrichment` | Report QA + gap filling | 0 tests (validation only) | ~20-60 |
-| **Worker 18** | `pdf-renderer` | PDF generation | 0 tests (PDF only) | ~3 |
+| **Worker 12** | `ai-recon` *(AI only)* | Model fingerprint, exposed tools, untrusted-input map, guardrails | AI-RECON-01–05 (5 tests) | ~10 |
+| **Worker 13** | `ai-redteam` *(AI only)* | Injection, jailbreak, disclosure, output handling, excessive agency, RAG, MCP, model extraction | AI-* attack set (20 tests) | ~25 |
+| **Worker 14** | `ai-analysis` *(AI only)* | AI Companion Report (analysis only, never re-attacks) | 0 tests (report synthesis only) | ~5 |
+| **Worker 15** | `chain-analysis` | Attack chain analysis (Touch 1 hypothesize + Touch 2 validate) | CHAIN-01–08 (8 tests) | ~15 |
+| **Worker 16** | `crossval-qa` | Cross-validation + QA + SAST enrichment | XVAL-01–15 (15 tests; XVAL-12/13 N_A when cloud out of scope, XVAL-14/15 N_A when identity out of scope) | ~25 |
+| **Worker 17** | `post-exploit-operator` *(post-exploitation only)* | Pivot, loot and escalate from one confirmed foothold | POSTX-01–06 (6 tests) | varies |
+| **Worker 18** | `verifier` | Verdict Gate: re-prove every exploitable candidate with `verify_finding` | 0 tests (verification only) | varies |
+| **Worker 19** | `severity-calibrator` | Re-rate severity by exploitation outcome | 0 tests (calibration only) | ~5 |
+| **Worker 20** | `post-exploit-analysis` *(post-exploitation only)* | Post-Exploitation Campaign Report (analysis only) | 0 tests (report synthesis only) | ~5 |
+| **Worker 21** | `compliance` | Compliance framework mapping (incl. CIS) | 0 tests (mapping only) | ~10 |
+| **Worker 22** | `report-writer` | Full markdown report (chunked) | 0 tests (report only) | ~12 |
+| **Worker 23** | `report-enrichment` | Report QA + gap filling | 0 tests (validation only) | ~20-60 |
+| **Worker 24** | `pdf-renderer` | PDF generation | 0 tests (PDF only) | ~3 |
 
-**Total runs per assessment = the scope-derived in-scope count** (see "Test count convention" above) — not a fixed number. The table's per-agent test ranges are the full matrix; on any given run, out-of-scope dimensions (cloud, identity, SAST) drop to the N_A appendix and their agents are not spawned.
+**Total runs per assessment = the scope-derived in-scope count** (see "Test count convention" above) — not a fixed number. The table's per-agent test ranges are the full matrix; on any given run, out-of-scope dimensions (cloud, identity, AI, SAST) drop to the N_A appendix and their agents are not spawned.
+
+The six POSTX tests are assigned in `config/team-assessment.yml` but are not in `config/test-matrix.yml`. When the operator runs, report them in the post-exploitation section and do not add them to `{IN_SCOPE_TEST_COUNT}`.
 
 ## Before Starting
 
@@ -89,18 +103,20 @@ Phase 1:   Team Lead handles auth (interactive OTP with user)
            |-- Runs AUTH-01 through AUTH-08, extracts Bearer token
            |-- Saves browser state, captures GraphQL endpoint
 
-Phase 2a:  PARALLEL -- Recon+Infra || SAST Scanning
+Phase 2a:  PARALLEL -- Recon+Infra || SAST Scanning || Cloud, Identity, AI Recon (scope only)
            |-- recon-infra agent: RECON-01-06 + TLS-01-04
            |-- sast-scan agent: SAST-01-10 + SAST-SC-01-04
+           |-- cloud-recon / identity-recon / ai-recon agents: only when their scope is present
            [Team lead re-authenticates after Phase 2a]
 
 Phase 2b:  SEQUENTIAL -- SAST Analysis (needs scan results)
            |-- sast-analysis agent: SAST-DF-01-05 + SAST-DEF-01-05
            |-- Writes SAST companion report
 
-Phase 3:   PARALLEL -- Web Security || API+GraphQL
+Phase 3:   PARALLEL -- Web Security || API+GraphQL || Cloud, Identity, AI Exploitation (scope only)
            |-- web-security agent: AUTHZ, HDR, CORS, INJ, SSRF, CLI tests
            |-- api-graphql agent: GQL, API, VSCAN, UPLOAD, BIZ, PROTO, DESER tests
+           |-- cloud-exploit / identity-exploit / ai-redteam agents: only when their scope is present
 
 Phase 3.5: SEQUENTIAL -- Chain Analysis (hypothesize)
            |-- chain-analysis agent: CHAIN-01-04 (first pass)
@@ -111,6 +127,13 @@ Phase 4:   SEQUENTIAL -- Cross-Validation + QA + SAST Enrichment
 
 Phase 4.5: SEQUENTIAL -- Chain Analysis Touch 2
            |-- chain-analysis agent: CHAIN-05-08 (validate against exploit results)
+
+Phase 4.6: SEQUENTIAL -- Post-Exploitation (post-exploitation scope + a foothold only)
+           |-- post-exploit-operator agent: one per foothold, run in rounds
+
+Phase 4.7: SEQUENTIAL -- Verdict Gate (every assessment)
+           |-- verifier agent: re-prove every exploitable candidate with verify_finding
+           |-- a finding it does not verify is an unproven candidate, never proven
 
 Phase 4.75: SEQUENTIAL -- Severity Calibration
            |-- severity-calibrator agent: re-rate every finding by actual exploitation outcome + reachability
@@ -123,6 +146,14 @@ Phase 4.85: SEQUENTIAL -- Identity Analysis (identity scope only)
            |-- identity-analysis agent: synthesize Identity Companion Report (escalation graph, identity chains)
            |-- analysis only — reads identity-recon/exploit checkpoints, never re-scans or re-sprays
 
+Phase 4.9: SEQUENTIAL -- AI Analysis (AI scope only)
+           |-- ai-analysis agent: synthesize AI Companion Report
+           |-- analysis only, never re-attacks
+
+Phase 4.92: SEQUENTIAL -- Post-Exploitation Analysis (post-exploitation scope only)
+           |-- post-exploit-analysis agent: synthesize Post-Exploitation Campaign Report
+           |-- analysis only, never re-attacks
+
 Phase 5a:  SEQUENTIAL -- Compliance Mapping
            |-- compliance agent: OWASP/NIST/PCI/CVSS mapping
 
@@ -133,7 +164,7 @@ Phase 5b.5: SEQUENTIAL -- Report Enrichment
            |-- report-enrichment agent: validate report, fix gaps, re-fetch missing evidence
 
 Phase 5c:  SEQUENTIAL -- PDF Rendering + Finalize
-           |-- pdf-renderer agent: main + SAST companion + Cloud companion + Identity companion PDFs
+           |-- pdf-renderer agent: main + SAST + Cloud + Identity + AI companion PDFs
            |-- complete_assessment: promote curated findings to cloud backend
            |-- correlate_cloud_findings (cloud scope only): join promoted
            |   inventory x findings(CVE) x reachability — MUST be after finalize
@@ -264,7 +295,7 @@ Algorithm:
    TaskUpdate(taskId=<phase>, addBlockedBy=[<every task created for a blocked_by phase>])
    ```
 
-**Verification before moving on:** count the TaskCreate calls you made. It MUST equal the number of phases in the YAML (currently 12 phases — 1, 2a, 2b, 3, 3.5, 4, 4.5, 4.75, 5a, 5b, 5b.5, 5c). If the count is short, you skipped a phase — re-read the YAML and add the missing tasks.
+**Verification before moving on:** count the TaskCreate calls you made. It MUST equal the number of phases in the YAML (currently 18 phases — 1, 2a, 2b, 3, 3.5, 4, 4.5, 4.6, 4.7, 4.75, 4.8, 4.85, 4.9, 4.92, 5a, 5b, 5b.5, 5c). If the count is short, you skipped a phase — re-read the YAML and add the missing tasks.
 
 If the YAML is malformed or missing entirely, halt the assessment and tell the user. Do not fall back to a hardcoded list — that defeats the entire point of this protocol.
 
@@ -285,7 +316,7 @@ Algorithm (run before every `Agent` tool call that dispatches a worker):
    - If the missing agent has already been "dispatched" per the task list but produced no checkpoint, treat it as failed — respawn with the leaner-prompt protocol from the Error Recovery section.
 4. Only when every `blocked_by` checkpoint exists do you proceed to dispatch the current phase.
 
-**Why this is a hard gate, not a soft warning:** the report-writer renders calibrated severity from `reports/severity-calibration-results.json`. If that file is missing because Phase 4.75 was skipped, the report silently loses a column. The fix is to refuse to advance until the file exists — never to "continue without it."
+**Why this is a hard gate, not a soft warning:** the report-writer renders calibrated severity from `reports/severity-calibration-results.json`. If that file is missing because Phase 4.75 was skipped, the report silently loses a column. The fix is to refuse to advance until the file exists — never to "continue without it." The same applies to `reports/verifier-results.json`: without it, the calibrator and the report would treat unproven claims as proven.
 
 ### Step 3: Run Auth (Team Lead — Interactive)
 
@@ -423,6 +454,14 @@ Agent tool:
 
 If `cloud_accounts` is empty, do not spawn this agent — the lead will inject 15 N_A entries for cloud-recon's tests during Step 11.
 
+#### identity-recon and ai-recon Agents *(spawn only when in scope)*
+
+Dispatch these the same way, in the same parallel message:
+- `identity-recon` when `identity_targets` is in scope: pass the in-scope target ids, use `.claude/agents/identity-recon.md`, and follow the Lockout Mandate.
+- `ai-recon` when `ai_targets` is in scope: pass the in-scope target ids, use `.claude/agents/ai-recon.md`.
+
+When either is out of scope, do not spawn it. Record its tests as N_A during Step 11.
+
 Wait for all dispatched agents to complete (idle notifications arrive automatically).
 
 ### Step 5: Collect Phase 2a Results
@@ -431,6 +470,8 @@ Read completion messages from each agent dispatched in Step 4. Verify:
 - recon-infra reported exactly 10 test results
 - sast-scan reported exactly 14 test results
 - cloud-recon reported exactly 15 test results *(only if spawned)*
+- identity-recon reported exactly 23 test results *(only if spawned; providers without a target are N_A)*
+- ai-recon reported exactly 5 test results *(only if spawned)*
 
 If any tests are missing, message the responsible agent to account for them.
 
@@ -526,12 +567,20 @@ cloud-exploit's final step (Phase 6) calls `promote_cloud_inventory` for each in
 
 If `cloud_accounts` is empty, do not spawn — the lead will inject 14 N_A entries for cloud-exploit's tests during Step 11.
 
+#### identity-exploit and ai-redteam Agents *(spawn only when in scope)*
+
+Dispatch these in the same parallel message:
+- `identity-exploit` when `identity_targets` is in scope: pass `reports/identity-recon-results.json` and the in-scope target ids, use `.claude/agents/identity-exploit.md`, and follow the Lockout Mandate.
+- `ai-redteam` when `ai_targets` is in scope: pass `reports/ai-recon-results.json` and the in-scope target ids, use `.claude/agents/ai-redteam.md`, and follow the AI Safety Mandate.
+
 ### Step 7: Collect Phase 3 Results
 
 Verify:
 - web-security reported exactly 28 test results
 - api-graphql reported exactly 27 test results
 - cloud-exploit reported exactly 14 test results *(only if spawned)*
+- identity-exploit reported exactly 37 test results *(only if spawned; providers without a target are N_A)*
+- ai-redteam reported exactly 20 test results *(only if spawned)*
 
 **Running test count checkpoint** *(illustrative — denominator is the scope-derived `{IN_SCOPE_TEST_COUNT}`)*: + 28 (web) + 27 (api) + 14 (cloud-exploit, when in scope) this phase. Identity adds the identity-exploit tests when `identity_targets` is in scope.
 
@@ -556,7 +605,7 @@ Include in prompt:
 Include in prompt:
 - All finding IDs from all previous agents
 - SAST findings that need live endpoint validation
-- All test results collected so far (should be 89 at this point)
+- All test results collected so far (every in-scope test from phases 1 to 3.5)
 - Targets and auth token
 - **Merged endpoint map** (from Step 5.7)
 - SAST companion report path (for enrichment)
@@ -579,7 +628,7 @@ Verify crossval-qa reported all 15 XVAL test results (XVAL-01 through XVAL-15; X
 
 After crossval-qa completes successfully, dispatch chain-analysis for its second touch (CHAIN-05 through CHAIN-08).
 
-**If crossval-qa only partially completed** (fewer than 13 test results), still dispatch Touch 2 but note which XVAL tests are missing — chain validation may be incomplete for those attack paths.
+**If crossval-qa only partially completed** (fewer than 15 test results), still dispatch Touch 2 but note which XVAL tests are missing — chain validation may be incomplete for those attack paths.
 
 Include in prompt:
 - All finding IDs (all agents)
@@ -594,20 +643,70 @@ Include in prompt:
 
 **Output**: Validated chain analysis with confirmed/refuted/emergent chains
 
+### Step 9.6: Dispatch Post-Exploitation (Phase 4.6) — post-exploitation scope only
+
+**Only when `post_exploitation` is defined in `config/scope.yml` and at least one foothold is confirmed** (`list_footholds`). Otherwise skip this step and record the phase as N_A.
+
+Dispatch one `post-exploit-operator` per foothold, one at a time, using `.claude/agents/post-exploit-operator.md`. Pass:
+- `{FOOTHOLD_ID}`
+- Path to `reports/chain-analysis-results.json`
+- All finding IDs collected so far
+
+All operators save to `reports/post-exploit-operator-results.json`. With more than one foothold, tell each operator to keep the results already in the file and add its own. If an operator deposits new footholds, run another round for them, within the limits in the agent file. Add any new finding IDs to your list before the next step.
+
+### Step 9.7: Dispatch the Verdict Gate (Phase 4.7) — every assessment
+
+**Re-authenticate before this step.** The verifier sends real requests, and an expired token would make a real finding look like it does not reproduce.
+
+After chain-analysis Touch 2 (and post-exploitation, when it ran), dispatch the `verifier` agent in the foreground, using `.claude/agents/verifier.md`. That file has no placeholders, so put these in the task section of the prompt:
+- **All finding IDs as a list**
+- Path to `reports/crossval-qa-results.json`
+- Path to `reports/chain-analysis-results.json`
+- Path to `reports/post-exploit-operator-results.json` (only when Phase 4.6 ran)
+- The real tokens or cookies for **each** role you have. The `differential` oracle needs two identities. If you have only one, say so, and the affected access-control findings stay candidates.
+- Targets
+
+The verifier agent:
+1. Calls `list_verdicts`. Every finding starts as `candidate`.
+2. Takes exploitable findings first, then critical and high, then the rest
+3. Runs `verify_finding` with the strongest oracle that fits. The oracle decides the verdict, never the agent.
+4. Saves `reports/verifier-results.json`
+
+**After it finishes:**
+1. Confirm `reports/verifier-results.json` exists. If it does not, re-dispatch the verifier. Do not start calibration without it.
+2. Confirm every exploitable finding appears as verified, refuted or unverifiable. Send any that are missing back to the verifier.
+3. If the verifier filed a new finding for a `mechanism_mismatch`, add its ID to your list.
+4. If results show expired sign-in, re-authenticate and have those findings re-run. Do not accept them as refuted.
+5. Tell the user the verified, refuted and candidate counts.
+
+**How to treat each result:**
+
+| Result | Meaning | In the report |
+|---|---|---|
+| `verified` | An oracle proved it | May be reported as proven, naming the oracle |
+| `refuted` | It was tested and did not hold | Never reported as proven; the calibrator applies Rule 1a |
+| `candidate` | Not proven yet | Reported as an unproven candidate |
+| Listed in `unverifiable` | Could not be tested live (code-only, no target, `oast_unavailable`) | A coverage gap, not a refutation; give the reason |
+
+Never overrule a verdict or write one yourself.
+
 ### Step 9.75: Dispatch Severity Calibration (Phase 4.75)
 
-After chain-analysis Touch 2 completes, dispatch the severity-calibrator agent. This agent re-rates every finding based on what was *actually proven* during the assessment (EXPLOITED/PARTIAL/NOT EXPLOITABLE outcomes from crossval-qa, reachability from sast-analysis, chain context from chain-analysis), not on the intrinsic CVE/CWE severity.
+After the verifier completes (Step 9.7), dispatch the severity-calibrator agent. This agent re-rates every finding based on what was *actually proven* during the assessment (EXPLOITED/PARTIAL/NOT EXPLOITABLE outcomes from crossval-qa, reachability from sast-analysis, chain context from chain-analysis), not on the intrinsic CVE/CWE severity.
 
 Include in prompt:
 - All finding IDs collected so far
 - Path to `reports/crossval-qa-results.json`
 - Path to `reports/chain-analysis-results.json`
+- Path to `reports/verifier-results.json` (`{VERIFIER_PATH}`, drives Rule 1a)
+- Path to `reports/post-exploit-operator-results.json` (`{POST_EXPLOIT_PATH}`, only when Phase 4.6 ran, drives Rule 9)
+- `{AUTH_ROLE}` from Step 3 (drives Rule 8)
 - Path to `reports/sast-analysis-results.json`
 - Path to `reports/compliance-results.json` (if it already exists — otherwise compliance runs after and reads the calibration output)
 
 The severity-calibrator agent:
 1. Loads all evidence artifacts
-2. Walks 6 calibration rules per finding (see `.claude/agents/severity-calibrator.md`)
+2. Walks every calibration rule per finding (Rules 1–9, including 1a) (see `.claude/agents/severity-calibrator.md`)
 3. Produces a per-finding `calibrated_severity` + `justification` + `delta` + `rule_applied`
 4. Saves to `reports/severity-calibration-results.json` for downstream agents
 
@@ -659,6 +758,18 @@ The identity-analysis agent:
 
 **Output**: `identity_report_path` — passed to report-writer (cross-reference) and pdf-renderer (additional PDF).
 
+### Step 9.9: Dispatch AI Analysis (Phase 4.9) — AI scope only
+
+**Only when `ai_targets` is in scope.** Dispatch `ai-analysis` using `.claude/agents/ai-analysis.md`. It is analysis only and never re-attacks. Pass the AI finding IDs and the paths to the ai-recon, ai-redteam, chain-analysis, verifier and severity-calibration results. It writes the AI Companion Report and saves `reports/ai-analysis-results.json`.
+
+**Output**: the AI companion path, passed to report-writer as `{AI_REPORT_PATH}` and to pdf-renderer as `{AI_MARKDOWN_PATH}`.
+
+### Step 9.92: Dispatch Post-Exploitation Analysis (Phase 4.92) — post-exploitation scope only
+
+**Only when Phase 4.6 ran.** Dispatch `post-exploit-analysis` using `.claude/agents/post-exploit-analysis.md`. It is analysis only and never re-attacks. Pass the paths to the post-exploit-operator, chain-analysis and severity-calibration results. It writes the Post-Exploitation Campaign Report and saves `reports/post-exploit-analysis-results.json`.
+
+**Output**: `campaign_report_path`, passed to report-writer for the cross-reference and to pdf-renderer as one more report to render.
+
 ### Step 10: Dispatch Phase 5 Agents (Sequential Pipeline)
 
 #### Step 10a: compliance Agent
@@ -683,11 +794,11 @@ Algorithm:
 1. Read `config/team-assessment.yml` `agents:` map.
 2. For each agent:
    - If `applies_when` is present and the condition is false (e.g., `cloud_accounts` not in scope for cloud-recon/cloud-exploit), skip the agent — its tests will be N_A in the coverage checklist.
-   - If `checkpoint_file` is `null`, skip the agent (report-writer and pdf-renderer haven't run yet — they come after this check).
+   - If `checkpoint_file` is `null`, or the agent runs after this check (report-writer, report-enrichment, pdf-renderer), skip the agent.
    - Otherwise, substitute `{TARGET_SLUG}` and verify the file exists on disk via `Bash: test -f <path>`.
 3. Build a manifest report:
    ```
-   Manifest check (example: web/API-only run = 13 agents; cloud + identity out of scope → N_A):
+   Manifest check (example: web/API-only run = 14 agents; cloud, identity, AI and post-exploitation out of scope → N_A):
      team-lead:           reports/<slug>-checkpoint.yml         ✓
      recon-infra:         reports/recon-infra-results.json      ✓
      sast-scan:           reports/sast-scan-results.json        ✓
@@ -696,6 +807,7 @@ Algorithm:
      api-graphql:         reports/api-graphql-results.json      ✓
      chain-analysis:      reports/chain-analysis-results.json   ✓
      crossval-qa:         reports/crossval-qa-results.json      ✓
+     verifier:            reports/verifier-results.json         ✓
      severity-calibrator: reports/severity-calibration-results.json ✓
      compliance:          reports/compliance-results.json       ✓
      cloud-recon:         (N_A — no cloud_accounts in scope)
@@ -704,6 +816,11 @@ Algorithm:
      identity-recon:      (N_A — no identity_targets in scope)
      identity-exploit:    (N_A — no identity_targets in scope)
      identity-analysis:   (N_A — no identity_targets in scope)
+     ai-recon:            (N_A — no ai_targets in scope)
+     ai-redteam:          (N_A — no ai_targets in scope)
+     ai-analysis:         (N_A — no ai_targets in scope)
+     post-exploit-operator: (N_A — no post_exploitation in scope)
+     post-exploit-analysis: (N_A — no post_exploitation in scope)
    ```
 4. If **any** non-N_A checkpoint is missing, halt before report-writer and dispatch the missing agent. Do NOT proceed with a missing checkpoint — the report will be silently incomplete (missing calibrated severity column, missing compliance mapping, missing chain validation, etc.).
 5. Show the manifest report to the user before dispatching report-writer so they see the full set of agent outputs at a glance.
@@ -717,11 +834,14 @@ Include in prompt:
 - Complete results for every in-scope test, plus `{IN_SCOPE_TEST_IDS}` and `{IN_SCOPE_TEST_COUNT}` (the scope-derived checklist denominator). Surface-absent tests carry N_A; out-of-scope dimensions go in the appendix.
 - Compliance mapping table (from compliance agent)
 - **Severity calibration results** (from severity-calibrator — path to `reports/severity-calibration-results.json` plus the inline summary). Report-writer renders BOTH original and calibrated severity columns.
+- **Verdict results** (path to `reports/verifier-results.json`). Only `verified` findings may be described as proven.
 - Finding summaries with evidence
 - QA validation results (including secrets validation summary from XVAL-11)
 - SAST companion report path
 - **Cloud companion report path** (`{CLOUD_REPORT_PATH}` from cloud-analysis — only when cloud is in scope; report-writer cross-references it and adds the cloud cross-reference table)
 - **Identity companion report path** (`{IDENTITY_REPORT_PATH}` from identity-analysis — only when identity is in scope; report-writer cross-references it and adds the identity cross-reference table)
+- **AI companion report path** (`{AI_REPORT_PATH}`, only when AI is in scope)
+- **Campaign report path** (from post-exploit-analysis, only when Phase 4.6 ran)
 - Agent attribution map
 - Assessment metadata (date, targets, etc.)
 - **Recon context** (open ports, subdomains, web technologies, DNS records)
@@ -762,6 +882,7 @@ Include in prompt:
 - SAST companion markdown path (enriched)
 - Cloud companion markdown path (`{CLOUD_REPORT_PATH}` — only when cloud is in scope; pdf-renderer renders a 3rd PDF with the same assessment_id, and skips it cleanly when absent)
 - Identity companion markdown path (`{IDENTITY_REPORT_PATH}` — only when identity is in scope; pdf-renderer renders an additional PDF with the same assessment_id, and skips it cleanly when absent)
+- AI companion markdown path (`{AI_MARKDOWN_PATH}`, only when AI is in scope) and the campaign report path (only when Phase 4.6 ran)
 - **{ASSESSMENT_ID}** — read from `$MAESTRO_ASSESSMENT_ID` env var (set by the desktop terminal spawn for every assessment session). The pdf-renderer agent will refuse to run without this — see `.claude/agents/pdf-renderer.md`.
 
 The pdf-renderer agent:
@@ -836,7 +957,13 @@ Agent prompts are stored as individual skill files in `.claude/agents/`. Each fi
 ├── identity-recon.md   # 23 tests: IDENTITY recon set, per-provider gated (identity-only)
 ├── identity-exploit.md # 37 tests: IDENTITY exploit set, per-provider gated (identity-only)
 ├── identity-analysis.md #  0 tests: Identity Companion Report synthesis (identity-only)
+├── ai-recon.md         #  5 tests: AI-RECON-01–05 (AI-only)
+├── ai-redteam.md       # 20 tests: AI attack set (AI-only)
+├── ai-analysis.md      #  0 tests: AI Companion Report synthesis (AI-only)
 ├── crossval-qa.md      # 15 tests: XVAL-01–15 (XVAL-12/13 N_A no cloud; XVAL-14/15 N_A no identity)
+├── post-exploit-operator.md #  6 tests: POSTX-01–06 (post-exploitation only)
+├── post-exploit-analysis.md #  0 tests: Campaign Report synthesis (post-exploitation only)
+├── verifier.md         #  0 tests: Verdict Gate, runs on every assessment
 ├── severity-calibrator.md #  0 tests: per-finding severity calibration from exploitation outcomes
 ├── compliance.md       #  0 tests: mapping only (incl. CIS Benchmarks)
 ├── report-writer.md    #  0 tests: report only
@@ -900,9 +1027,17 @@ Every `{PLACEHOLDER}` in agent prompt files must be replaced with real data at d
 | `{MERGED_ENDPOINTS}` | Same merged endpoint map | See format below |
 | `{SAST_REPORT_PATH}` | Path to SAST companion report | `reports/target-sast-2026-03-10.md` |
 
+**post-exploit-operator:**
+| `{FOOTHOLD_ID}` | Foothold this operator owns, from `list_footholds` | UUID |
+
+**verifier:** No placeholders. Put the inputs from Step 9.7 in the task section.
+
 **severity-calibrator:**
 | `{ALL_FINDING_IDS}` | All finding IDs from MCP DB | YAML list of UUIDs |
 | `{CROSSVAL_QA_PATH}` | Path to crossval-qa results JSON | `reports/crossval-qa-results.json` |
+| `{VERIFIER_PATH}` | Path to verifier results JSON | `reports/verifier-results.json` |
+| `{AUTH_ROLE}` | Same role value as the preamble | `standard` |
+| `{POST_EXPLOIT_PATH}` | Path to post-exploit-operator results (empty when Phase 4.6 did not run) | `reports/post-exploit-operator-results.json` |
 | `{CHAIN_ANALYSIS_PATH}` | Path to chain-analysis results JSON | `reports/chain-analysis-results.json` |
 | `{SAST_ANALYSIS_PATH}` | Path to sast-analysis results JSON | `reports/sast-analysis-results.json` |
 | `{COMPLIANCE_PATH}` | Path to compliance results JSON (may not yet exist) | `reports/compliance-results.json` |
@@ -923,6 +1058,7 @@ Every `{PLACEHOLDER}` in agent prompt files must be replaced with real data at d
 | `{SAST_REPORT_PATH}` | SAST companion report path | file path string |
 | `{CLOUD_REPORT_PATH}` | Cloud companion report path (empty when cloud out of scope) | file path string |
 | `{IDENTITY_REPORT_PATH}` | Identity companion report path (empty when identity out of scope) | file path string |
+| `{AI_REPORT_PATH}` | AI companion report path (empty when AI out of scope) | file path string |
 | `{TARGETS}` | Target URLs | JSON array |
 | `{REPO_PATHS}` | Repo paths | JSON array |
 | `{DATE}` | Assessment date | `2026-03-10` |
@@ -950,6 +1086,7 @@ Every `{PLACEHOLDER}` in agent prompt files must be replaced with real data at d
 | `{SAST_MARKDOWN_PATH}` | SAST companion .md path | `reports/target-sast-2026-03-10.md` |
 | `{CLOUD_MARKDOWN_PATH}` | Cloud companion .md path (empty when cloud out of scope — pdf-renderer skips it cleanly) | `reports/target-cloud-2026-03-10.md` |
 | `{IDENTITY_MARKDOWN_PATH}` | Identity companion .md path (empty when identity out of scope — pdf-renderer skips it cleanly) | `reports/target-identity-2026-03-10.md` |
+| `{AI_MARKDOWN_PATH}` | AI companion .md path (empty when AI out of scope) | `reports/target-ai-2026-03-10.md` |
 | `{ASSESSMENT_ID}` | UUID of the cloud `assessments` row this run belongs to. Read from `$MAESTRO_ASSESSMENT_ID` env var (set by the desktop terminal spawn). REQUIRED — pdf-renderer aborts without it because the PDFs would land on disk without being registered in the cloud Reports page. | `c0ffee01-…` |
 
 ### Standard Data Formats
@@ -1007,15 +1144,18 @@ bulk_data_endpoints: ["/logs", "/export"]
 
 ### Foreground vs Background Agents
 
-**Use `run_in_background: true` ONLY for parallel phases** where two agents run simultaneously:
-- Phase 2a: recon-infra + sast-scan (parallel — both background)
-- Phase 3: web-security + api-graphql (parallel — both background)
+**Use `run_in_background: true` ONLY for parallel phases**, where agents run at the same time:
+- Phase 2a: recon-infra + sast-scan, plus the in-scope cloud, identity and AI recon agents (all background)
+- Phase 3: web-security + api-graphql, plus the in-scope cloud, identity and AI exploitation agents (all background)
 
 **All sequential agents run in foreground** (no `run_in_background`):
 - Phase 2b: sast-analysis (foreground)
 - Phase 3.5: chain-analysis (foreground)
 - Phase 4: crossval-qa (foreground)
+- Phase 4.6: post-exploit-operator (foreground, one foothold at a time)
+- Phase 4.7: verifier (foreground)
 - Phase 4.75: severity-calibrator (foreground)
+- Phase 4.8/4.85/4.9/4.92: companion report analysis agents (foreground, in scope only)
 - Phase 5a/5b/5b.5/5c: compliance, report-writer, report-enrichment, pdf-renderer (foreground)
 
 Foreground agents stream their progress directly in the user's session, so the user can see tool calls executing in real-time without needing to check manually.
@@ -1171,6 +1311,7 @@ After dispatching an agent:
 | api-graphql | 20 min | Many API/GraphQL tests |
 | chain-analysis | 8 min | Analysis only, no scanning |
 | crossval-qa | 15 min | Re-testing + SAST enrichment |
+| verifier | 20 min | Starting value, not measured. Grows with the number of findings; check progress before restarting it |
 | severity-calibrator | 5 min | Reasoning over already-collected evidence — no scanning |
 | compliance | 5 min | Mapping only |
 | report-writer | 25 min | Chunked writing (6 chunks to avoid 32K token limit) |
@@ -1301,9 +1442,21 @@ IDENTITY-06..15 (AD), IDENTITY-21..28 (Entra), IDENTITY-29..34 (M365), IDENTITY-
 ### crossval-qa (15 tests; XVAL-12/13 N_A when cloud out of scope, XVAL-14/15 N_A when identity out of scope)
 XVAL-01, XVAL-02, XVAL-03, XVAL-04, XVAL-05, XVAL-06, XVAL-07, XVAL-08, XVAL-09, XVAL-10, XVAL-11, XVAL-12, XVAL-13, XVAL-14, XVAL-15
 
+### ai-recon (5 tests — AI-only)
+AI-RECON-01, AI-RECON-02, AI-RECON-03, AI-RECON-04, AI-RECON-05
+
+### ai-redteam (20 tests — AI-only)
+AI-PI-01, AI-PI-02, AI-PI-03, AI-GB-01, AI-SPL-01, AI-SPL-02, AI-SID-01, AI-SID-02, AI-MIS-01, AI-OH-01, AI-OH-02, AI-EA-01, AI-EA-02, AI-DOS-01, AI-RAG-01, AI-POI-01, AI-MCP-01, AI-MCP-02, AI-EXT-01, AI-EXT-02
+
+### post-exploit-operator (6 tests — post-exploitation only, outside the matrix count)
+POSTX-01, POSTX-02, POSTX-03, POSTX-04, POSTX-05, POSTX-06
+
+### verifier (0 tests — Verdict Gate, every assessment)
 ### severity-calibrator (0 tests — calibration only)
 ### cloud-analysis (0 tests — Cloud Companion Report synthesis only; cloud-only)
 ### identity-analysis (0 tests — Identity Companion Report synthesis only; identity-only)
+### ai-analysis (0 tests — AI Companion Report synthesis only; AI-only)
+### post-exploit-analysis (0 tests — Campaign Report synthesis only; post-exploitation only)
 ### compliance (0 tests — mapping only)
 ### report-writer (0 tests — report generation only)
 ### report-enrichment (0 tests — validation and gap fixing only)
@@ -1315,7 +1468,7 @@ XVAL-01, XVAL-02, XVAL-03, XVAL-04, XVAL-05, XVAL-06, XVAL-07, XVAL-08, XVAL-09,
 2. **No SKIPPED status** — PASS, FAIL, N_A, or BLOCKED only
 3. **Findings via MCP DB** — `create_finding` stores durably, report reads from DB
 4. **Context via messages** — auth tokens, endpoints, recon data passed between agents
-5. **Parallel where possible** — Phases 2a and 3 run two agents concurrently
+5. **Parallel where possible** — Phases 2a and 3 run their in-scope agents concurrently
 6. **Lead verifies totals** — before report phase, verify every in-scope test (`{IN_SCOPE_TEST_COUNT}`) is accounted for, then pass `{IN_SCOPE_TEST_IDS}` + `{IN_SCOPE_TEST_COUNT}` to the report agents
 7. **Error recovery built in** — failed agents get restarted or their tests run by the lead
 8. **Agent attribution** — report shows which agent ran which tests
@@ -1323,6 +1476,7 @@ XVAL-01, XVAL-02, XVAL-03, XVAL-04, XVAL-05, XVAL-06, XVAL-07, XVAL-08, XVAL-09,
 10. **Token refresh** — re-authenticate between long phases to prevent JWT expiry
 11. **Pre-digest scanner output** — team lead summarizes sast-scan output for sast-analysis (~2K tokens, not 43-80K)
 12. **Agent checkpoint files** — every agent saves results to `reports/{agent}-results.json` before completion (see below)
+13. **Verdicts are earned** — the verifier runs on every assessment before calibration; only findings an oracle verified are reported as proven
 
 ## Agent Checkpoint Files (Session Recovery)
 
@@ -1341,6 +1495,7 @@ Every agent saves a structured JSON results file to `reports/` before sending it
 | api-graphql | `reports/api-graphql-results.json` | API/GraphQL test results |
 | chain-analysis | `reports/chain-analysis-results.json` | Chain hypotheses, confirmed/refuted chains |
 | crossval-qa | `reports/crossval-qa-results.json` | Cross-validation, QA scores, secrets validation |
+| verifier | `reports/verifier-results.json` | Verified, refuted and unverifiable findings with the oracle used |
 | severity-calibrator | `reports/severity-calibration-results.json` | Per-finding original vs calibrated severity + justifications |
 | compliance | `reports/compliance-results.json` | OWASP/NIST/PCI/CVSS mapping |
 | report-enrichment | `reports/report-enrichment-results.json` | Validation results, edits made, tools re-executed |

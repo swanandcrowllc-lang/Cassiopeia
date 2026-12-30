@@ -85,32 +85,59 @@ only the conductor changed.
    ```
    args = {
      target, scopeSummary, repoPath, cloudInScope, cloudAccounts,
+     identityInScope, identityTargets,   // see "Identity surface" below
+     aiInScope, aiTargets,               // see "AI surface" below
+     postExploitInScope,   // true only when config/scope.yml sets post_exploitation
      authToken,            // REAL current bearer — lands in each chunk's dynamic task slot
+     authRole,             // role from get_auth_role
+     authContexts,         // the REAL sign-in for every role you have; the verifier
+                           // needs two to prove access-control findings
      assessmentId, reportVersion, reportPrefix,
      reports: { main: "reports/{prefix}-assessment-{date}.md",
                 sast: "reports/{prefix}-sast-{date}.md",
-                cloud: cloudInScope ? "reports/{prefix}-cloud-{date}.md" : null },
+                cloud: cloudInScope ? "reports/{prefix}-cloud-{date}.md" : null,
+                identity: identityInScope ? "reports/{prefix}-identity-{date}.md" : null,
+                ai: aiInScope ? "reports/{prefix}-ai-{date}.md" : null },
      expectedCounts: {           // from config/team-assessment.yml (authoritative)
        "recon-infra":10,"sast-scan":14,"sast-analysis":10,"cloud-recon":15,
+       "identity-recon":23,"ai-recon":5,"identity-exploit":37,"ai-redteam":20,
        "web-security":28,"api-graphql":27,"cloud-exploit":14,
-       "chain-analysis":4,"crossval-qa":13 }
+       "chain-analysis":4,"crossval-qa":15 }
    }
    ```
 
 2. **Chunk A — `Workflow { name: "maestro-assess-recon", args }`:** phases 2a
-   (recon-infra ‖ sast-scan ‖ cloud-recon) + 2b (sast-analysis). Read its return.
+   (recon-infra ‖ sast-scan ‖ in-scope cloud-recon, identity-recon, ai-recon) + 2b (sast-analysis). Read its return.
    → **Re-authenticate** (token refresh); reassign `args.authToken` on your in-memory args object (do NOT edit the script).
 
 3. **Chunk B — `Workflow { name: "maestro-assess-exploit", args }`:** phases 3
-   (web-security ‖ api-graphql ‖ cloud-exploit) + 3.5 (chain-analysis hypothesize).
+   (web-security ‖ api-graphql ‖ in-scope cloud-exploit, identity-exploit, ai-redteam) + 3.5 (chain-analysis hypothesize).
    → **Re-authenticate** (token refresh); reassign `args.authToken` on your in-memory args object (do NOT edit the script).
 
 4. **Chunk C — `Workflow { name: "maestro-assess-report", args }`:** phases 4 →
-   4.5 → 4.75 → 4.8 (cloud only) → 5a → 5b → 5b.5 → 5c. Returns the PDF paths.
+   4.5 → 4.7 (verifier) → 4.75 → 4.8/4.85/4.9/4.92 (in scope only) → 5a → 5b →
+   5b.5 → 5c. Returns the verdicts and the PDF paths.
+
+   **Chunk C can stop before the report.** If `stopped_at` is set, no report was
+   written. Do what the table says, then run the same Workflow again with
+   `args.startAt = "verifier"`, which skips phases 4 and 4.5:
+
+   | `stopped_at` | Do this first |
+   |---|---|
+   | `post-exploitation` | Run Phase 4.6 yourself: Step 9.6 of `skills/team-assessment/SKILL.md`. It may need the user's approval, which a Workflow cannot ask for. Set `args.postExploitRan` to true only if an operator ran. Re-authenticate. |
+   | `cross-validation` | Dispatch the missing agent (crossval-qa, or chain-analysis Touch 2) and confirm its checkpoint exists. If post-exploitation is in scope, also do the row above. |
+   | `verifier` | Re-authenticate and refresh `args.authToken` and `args.authContexts`. |
+   | `severity-calibrator` | Nothing; just run it again. |
+
+   If it stops at the same place twice, tell the user why (`stop_reason`) and ask
+   how to continue. **Never write the report without the verifier's results.**
+
+   Tell the user the verified, refuted and unproven counts from `verdicts`.
 
 ### Reading each chunk's return
 
 Each chunk returns a structured object. After every chunk:
+- If `stopped_at` is set (chunk C only), follow the table above instead of the next rule.
 - If `needs_redispatch` is true, re-dispatch **only** the named short-returning
   agent (use the same Workflow with a one-agent `args`, or spawn that single
   `agentType` directly) — do not re-run the whole chunk.
@@ -153,13 +180,13 @@ When identity *is* in scope (by either rule above), `config/team-assessment.yml`
 `applies_when: identity_targets`, so they fire only in identity scope and otherwise
 N_A their tests.
 
-**The three immutable Workflow chunks predate the identity surface and do NOT dispatch
-the identity agents.** So on the default Workflow-chunk path, after Chunk C, **dispatch
-the identity triad yourself via the `Agent` tool** (identity-recon → identity-exploit →
-identity-analysis), passing the in-scope `identity_targets` ids + the brokered per-target
-auth. The identity tests are the scope-derived `IDENTITY-*` subset of
-`config/test-matrix.yml`; include them in `{IN_SCOPE_TEST_IDS}`. Follow the **Lockout
-Mandate**: lockout-aware spray, fail-closed, never touch break-glass / excluded principals.
+On the default Workflow path, set `args.identityInScope: true` and put the in-scope
+`identity_targets` ids in `args.identityTargets`. The chunks then run all three agents
+in their normal phases; do not dispatch them yourself. When identity is not in scope,
+set `identityInScope: false`. The identity tests are the scope-derived `IDENTITY-*`
+subset of `config/test-matrix.yml`; include them in `{IN_SCOPE_TEST_IDS}`. The
+**Lockout Mandate** applies: lockout-aware spray, fail-closed, never touch break-glass
+or excluded principals.
 
 ### AI surface (conditional — when `ai_targets` is in scope)
 
@@ -182,15 +209,15 @@ When AI *is* in scope (by either rule above), `config/team-assessment.yml` adds
 On the **Team path** this is automatic — the agents carry `applies_when: ai_targets`,
 so they fire only in AI scope and otherwise N_A their tests.
 
-**The three immutable Workflow chunks predate the AI surface and do NOT dispatch
-the AI agents.** So on the default Workflow-chunk path, after Chunk C, **dispatch
-the AI triad yourself via the `Agent` tool** (ai-recon → ai-redteam → ai-analysis),
-passing the in-scope `ai_targets` ids + the brokered per-target auth. The AI tests
-are the scope-derived `AI-*` subset of `config/test-matrix.yml`; include them in
-`{IN_SCOPE_TEST_IDS}`. For an AI-only or AI-focused engagement, prefer the
-dedicated **`/assess-ai`** entry point (`skills/ai-assessment/SKILL.md`). Follow the
-**AI Safety Mandate** (`docs/ai-surface-plan.md` §10): consumption probe-only,
-excessive agency capability-not-execution, never the upstream model provider.
+On the default Workflow path, set `args.aiInScope: true` and put the in-scope
+`ai_targets` ids in `args.aiTargets`. The chunks then run all three agents in their
+normal phases; do not dispatch them yourself. When AI is not in scope, set
+`aiInScope: false`. The AI tests are the scope-derived `AI-*` subset of
+`config/test-matrix.yml`; include them in `{IN_SCOPE_TEST_IDS}`. For an AI-only or
+AI-focused engagement, prefer the dedicated **`/assess-ai`** entry point
+(`skills/ai-assessment/SKILL.md`). The **AI Safety Mandate**
+(`docs/ai-surface-plan.md` §10) applies: consumption probe-only, excessive agency
+capability-not-execution, never the upstream model provider.
 
 ## Agent Evidence Rules (pass to every agent)
 

@@ -260,7 +260,7 @@ The Coverage Checklist MUST be reconciled against the deterministic tool-provena
 | Test | Backing Tool | Installed | Version | Runs | OK | Status |
 |------|--------------|-----------|---------|------|----|--------|
 | RECON-01 | scan_ports (nmap) | YES | Nmap 7.94 | 2 | 2 | PASS |
-| CRECON-05 | run_prowler (prowler) | **NO** | — | 0 | 0 | **BLOCKED** |
+| CLOUD-05 | enum_iam_policies | **NO** | — | 0 | 0 | **BLOCKED** |
 ```
 
 This table is the proof that each "PASS" was backed by a tool that actually ran — it is what distinguishes "tested and clean" from "tool silently absent."
